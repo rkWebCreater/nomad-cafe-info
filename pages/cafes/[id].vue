@@ -46,7 +46,7 @@ const othersCafes = computed(() => {
         <div class="grid grid-cols-1 md:gap-20">
 
           <!-- 基本情報 -->
-          <div class="info-column gap-5">
+          <dl class="info-column gap-5">
             <div class="info-item">
               <dt class="text-xs font-bold text-[#8c7a6b] tracking-wider mb-1">店舗名</dt>
               <dd class="text-xl md:text-2xl font-bold text-[#7a583a] ">{{ cafe.name }}</dd>
@@ -101,11 +101,22 @@ const othersCafes = computed(() => {
               </dd>
             </div>
 
-          </div>
+          </dl>
 
         </div>
       </div>
 
+    </div>
+
+    <div v-else class="text-center py-20">
+      <h1 class="text-xl font-bold text-[#7a583a] mb-3">指定されたカフェは見つかりませんでした</h1>
+      <p class="text-sm text-gray-600 mb-6">URLが誤っているか、掲載が終了している可能性があります。</p>
+      <NuxtLink
+        to="/"
+        class="inline-block bg-[#3e2b24] text-white text-sm font-bold px-6 py-3 rounded-full hover:bg-[#634d46] transition-colors"
+      >
+        トップページへ戻る
+      </NuxtLink>
     </div>
 
     <!-- 【他のおすすめカフェセクション】 -->
@@ -125,21 +136,7 @@ const othersCafes = computed(() => {
     width: 50%;
   }
 }
-.sns_link {
-  position: absolute;
-  right: 1rem;
-  bottom: 1rem;
-  z-index: 10;
-  width: min(280px, calc(100% - 2rem));
-}
 
-/* ページ全体の幅・余白制御 */
-.cafe-detail-page {
-  max-width: 960px;
-  margin: 0 auto;
-  padding: 20px 16px 60px;
-  text-align: left;
-}
 .detail-container{
   display:flex;
   flex-direction: column;
@@ -147,42 +144,6 @@ const othersCafes = computed(() => {
 
   @media (min-width:769px){
     flex-direction : row ;
-  }
-}
-
-/* ==============================================
-   1. メイン画像エリア
-============================================== */
-.main-hero {
-  position: relative;
-  width: 100%;
-  height: 260px; /* SPでの画像高さ */
-  border-radius: 16px;
-  overflow: hidden;
-  margin-bottom: 24px;
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.06);
-
-  @media (min-width: 769px) {
-    height: 400px; /* PCでの画像高さ（大きく見せる） */
-    margin-bottom: 32px;
-  }
-
-  .hero-img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-  }
-
-  .area-badge {
-    position: absolute;
-    top: 16px;
-    left: 16px;
-    background: rgba(254, 243, 199, 0.95); /* amber-100 */
-    color: #78350f; /* amber-900 */
-    font-size: 0.75rem;
-    padding: 6px 14px;
-    border-radius: 20px;
-    backdrop-filter: blur(4px);
   }
 }
 

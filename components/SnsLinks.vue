@@ -39,8 +39,10 @@ const toggleAccordion = () => {
   <div v-if="sns?.instagram || sns?.LINE" class="sns-accordion-wrapper">
     <!-- スマホ用のアコーディオンヘッダー（PCではクリックしても開閉しない等、見た目を調整） -->
     <button 
+      type="button"
       class="accordion-header" 
       :class="{ 'is-pc': isPc }"
+      :aria-expanded="isOpen"
       @click="toggleAccordion"
     >
       <span>私たちのSNS</span>
@@ -75,7 +77,7 @@ const toggleAccordion = () => {
     </div>
     
   </div>
-  <span v-else class="text-xs text-[#efe5d5]-400 bg-[#ebe4d8] p-2 ">申し訳ありませんが、現在SNSはやっておりません。</span>
+  <span v-else class="text-xs text-[#7a583a] bg-[#ebe4d8] p-2 rounded">申し訳ありませんが、現在SNSはやっておりません。</span>
 </template>
 
 <style scoped>
@@ -130,7 +132,7 @@ const toggleAccordion = () => {
 }
 
 .arrow.open {
-  transform: rotate(300deg);
+  transform: rotate(180deg);
 }
 
 /* ==========================================

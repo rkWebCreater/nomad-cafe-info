@@ -52,21 +52,22 @@ export default defineEventHandler(async(event) =>{
 
     //nuxt.config.tsで設定したAPIキーを安全に読み込む　サーバーの奥深くに隠しておいた「秘密の鍵（APIキー）」を取り出して、Geminiとお話しするための準備（初期設定）をしています。
     const config = useRuntimeConfig();
-    const ai = new GoogleGenAI({ apiKey: config.geminiApiKey});
 
     // ----------------メインの処理     ユーザーが入力した「名古屋で電源があるカフェ」という文章をGeminiに渡し、{ area: "名古屋", features: ["power"] } という綺麗なデータに変換してもらいます。そして、そのデータをもとにJSONファイル（カフェ一覧）を絞り込んでいます
     try{
+        if (!config.geminiApiKey) {
+            throw new Error("GEMINI_API_KEY is not configured");
+        }
+
+        const ai = new GoogleGenAI({ apiKey: config.geminiApiKey});
+
         // 1. Geminiに「この条件でJSON形式で返してね」とお願いする
         const response = await ai.models.generateContent({
             model: "gemini-3.5-flash-lite",
-            contents:`ユーザーのカフェ検索要望から検索条件を抽出してください。検索できる設備・条件は以下です。
-            ${featureInstructions}
-            ユーザーの文章に該当する条件があればfeaturesに入れてください。
-            該当しない場合は空配列にしてください。
-            ユーザー入力: "${userText}"`,
+            contents: userText.trim(),
 
             config:{
-                
+                systemInstruction: `ユーザーのカフェ検索要望から検索条件を抽出してください。検索できる設備・条件は以下です。\n${featureInstructions}\nユーザーの文章に該当する条件があればfeaturesに入れてください。該当しない場合は空配列にしてください。`,
                 responseMimeType:"application/json",
                 thinkingConfig: {
                         thinkingLevel: ThinkingLevel.MINIMAL,

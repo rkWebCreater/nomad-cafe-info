@@ -136,25 +136,24 @@
   margin-bottom: 24px;
 }
 
-.drawer-nav .tag-section .tagConpo .section-ttl {
+.drawer-nav .tag-section .tagConpo :deep(.section-ttl) {
   font-size: 16px;
   margin-bottom: 8px;
 }
 
-.drawer-nav .tag-section .tagConpo > p {
+.drawer-nav .tag-section .tagConpo :deep(> p) {
   display: none; /* Drawer内では説明文を非表示にする */
 }
 
-.drawer-nav .tag-section .tagConpo > div {
+.drawer-nav .tag-section .tagConpo :deep(> div) {
   gap: 8px;
 }
 
-.drawer-nav .tag-section .tagConpo > div a {
+.drawer-nav .tag-section .tagConpo :deep(.tag-btn) {
   display: inline-flex;
   width: auto;
   align-items: center;
   border-bottom: 0;
-  color: #fff;
   padding: 6px 12px;
   font-size: 12px;
 }
@@ -253,6 +252,11 @@
   //下部のスライダー同様、同じページ内でハッシュが変わった瞬間を監視してスクロール
   watch(()=> route.hash , () =>{
     checkAndScroll()
+  })
+
+  // TagSection 等からの遷移も含め、ルートが変わったらドロワーを自動で閉じる
+  watch(() => route.fullPath, () => {
+    closeMenu()
   })
   
 </script>

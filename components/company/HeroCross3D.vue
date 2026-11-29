@@ -1,23 +1,24 @@
 <script setup lang="ts">
-import * as THREE from 'three'
+import type * as ThreeTypes from 'three'
 
 const containerRef = ref<HTMLDivElement | null>(null)
 
-let renderer: THREE.WebGLRenderer | null = null
-let scene: THREE.Scene | null = null
-let camera: THREE.PerspectiveCamera | null = null
-let crossGeometry: THREE.ExtrudeGeometry | null = null
-let edgesGeometry: THREE.EdgesGeometry | null = null
-let glassMaterial: THREE.MeshPhysicalMaterial | null = null
-let edgeMaterial: THREE.LineBasicMaterial | null = null
+let renderer: ThreeTypes.WebGLRenderer | null = null
+let scene: ThreeTypes.Scene | null = null
+let camera: ThreeTypes.PerspectiveCamera | null = null
+let crossGeometry: ThreeTypes.ExtrudeGeometry | null = null
+let edgesGeometry: ThreeTypes.EdgesGeometry | null = null
+let glassMaterial: ThreeTypes.MeshPhysicalMaterial | null = null
+let edgeMaterial: ThreeTypes.LineBasicMaterial | null = null
 let resizeObserver: ResizeObserver | null = null
-let timer: THREE.Timer | null = null
+let timer: ThreeTypes.Timer | null = null
 let animationFrameId = 0
+let isUnmounted = false
 
 let handlePointerMove: ((event: PointerEvent) => void) | null = null
 let handlePointerLeave: (() => void) | null = null
 
-const createCrossShape = (armLength: number, halfThickness: number) => {
+const createCrossShape = (THREE: typeof ThreeTypes, armLength: number, halfThickness: number) => {
   const s = new THREE.Shape()
   const l = armLength
   const t = halfThickness
@@ -40,11 +41,14 @@ const createCrossShape = (armLength: number, halfThickness: number) => {
   return s
 }
 
-onMounted(() => {
+onMounted(async () => {
   const container = containerRef.value
   if (!container) return
 
   try {
+    const THREE = await import('three')
+    if (isUnmounted) return
+
     scene = new THREE.Scene()
 
     const width = container.clientWidth || 160
@@ -80,7 +84,7 @@ onMounted(() => {
     scene.add(coolRim)
 
     // Single seamless beveled cross geometry (no intersecting box seams)
-    const shape = createCrossShape(1.18, 0.24)
+    const shape = createCrossShape(THREE, 1.18, 0.24)
     crossGeometry = new THREE.ExtrudeGeometry(shape, {
       depth: 0.28,
       bevelEnabled: true,
@@ -192,6 +196,7 @@ onMounted(() => {
 })
 
 onBeforeUnmount(() => {
+  isUnmounted = true
   if (animationFrameId) {
     window.cancelAnimationFrame(animationFrameId)
   }

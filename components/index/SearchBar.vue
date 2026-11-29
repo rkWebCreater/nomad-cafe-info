@@ -70,7 +70,7 @@ const handleSearch = () => {
   border: 1px solid var(--color-border);
   border-radius: 20px;
   cursor: pointer;
-  transition:ease-in-out 0.5ms;
+  transition: background 0.2s ease-in-out, top 0.2s ease-in-out;
   position: absolute;
   top: 50%;
   right: 3px;

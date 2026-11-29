@@ -12,29 +12,32 @@ import {AREAS} from '~/constants/areas'
       <div class="ttl">
         <h2>エリアから探す</h2>
       </div>
-      <ul class="area-list">
+      <ul class="area-list" role="list">
 
        <!-- 繰り返し処理 -->
-       <NuxtLink v-for="area in AREAS" 
-       :key="area.id" 
-       :to="{path: '/search', query: { area: area.id }}" class="area-item">
+       <li v-for="area in AREAS" :key="area.id" class="area-list-item">
+        <NuxtLink
+          :to="{path: '/search', query: { area: area.id }}"
+          class="area-item"
+        >
 
-        <div class="area-image">
-         <NuxtImg 
-                :src="area.imageUrl" 
-                :alt="area.name"
-                width="200"
-                height="80"
-                sizes="xs:150px md:200px"
-                quality="80"
-                loading="lazy"
-                format="webp"
-          />
-        </div>
+          <div class="area-image">
+           <NuxtImg 
+                  :src="area.imageUrl" 
+                  :alt="area.name"
+                  width="200"
+                  height="80"
+                  sizes="xs:150px md:200px"
+                  quality="80"
+                  loading="lazy"
+                  format="webp"
+            />
+          </div>
 
-        <div class="area-name"><p >{{area.name}}<br></p></div> 
-       
-       </NuxtLink><!-- コロン（:）をつけることで、データの中の「imageUrl」の文字をそのまま画像パスとして正しく読み込みます。 -->  
+          <div class="area-name"><p>{{area.name}}<br></p></div> 
+         
+        </NuxtLink>
+       </li><!-- コロン（:）をつけることで、データの中の「imageUrl」の文字をそのまま画像パスとして正しく読み込みます。 -->  
 
       </ul>
   </div>
@@ -55,6 +58,8 @@ import {AREAS} from '~/constants/areas'
 
 /* エリアボタン一覧 */
 .area-list{
+           list-style: none;
+           padding: 0;
            margin-left: auto;
            margin-right: auto;
            display: grid;
@@ -62,9 +67,13 @@ import {AREAS} from '~/constants/areas'
            align-content: center;
            gap: clamp(10px, 2vw, 2rem);
 
+    .area-list-item {
+      width: 100%;
+    }
+
     /* エリアボタン */
     .area-item{
-               width:stretch;
+               width: 100%;
                max-width:clamp(200px , 5vw , 300px);
                height:70px;
                position: relative;
@@ -78,13 +87,13 @@ import {AREAS} from '~/constants/areas'
 
          img{
           border-radius: 10px;
-          height:stretch;
+          height: 100%;
          }
         
       }
       /*　エリア名　*/
       .area-name{
-              width:stretch ;
+              width: 100%;
               height: 80px ;
               background: linear-gradient(rgb(49 26 7), rgb(155 107 71));
               border-radius: 10px;

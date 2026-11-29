@@ -50,11 +50,10 @@ watch(searchResults, () => {
 
 // ③ タグの英名（例: "power"）を日本語（例: "電源あり"）に変換する計算
 const searchTagName = computed(() => {
+  if (searchTag.value.length === 0) return ''
 
-  if(!searchTag.value) return ''
-
-  //TAG_MAP にデータがあればその日本語名を返し、なければそのままの文字列を返す
-  return String(searchTag.value || '').split(',').map(tag => TAG_MAP[tag] || tag).join(' , ')
+  // TAG_MAP にデータがあればその日本語名を返し、なければそのままの文字列を返す
+  return searchTag.value.map(tag => TAG_MAP[tag] || tag).join(' , ')
 })
 
 // ④ エリアの英名（例: "nagoya"）を日本語（例: "名古屋"）に変換する計算
@@ -129,7 +128,7 @@ const searchAreaName = computed(() => {
   <div v-if="searchResults.length === 0 && !isLoading" class="text-center py-12 text-gray-500">
     <p class="text-lg font-medium">条件に一致するカフェが見つかりませんでした。</p>
     <p class="text-sm mt-2">検索キーワードやエリアを変更して再度お試しください。</p>
-    <p v-if="searchTag.length > 0 && searchTag[0] === 'meeting'" class="text-xs text-amber-700 bg-[]-50 inline-block px-3 py-1.5 rounded-full mt-4 border border-amber-200">
+    <p v-if="searchTag.length > 0 && searchTag[0] === 'meeting'" class="text-xs text-amber-700 bg-amber-50 inline-block px-3 py-1.5 rounded-full mt-4 border border-amber-200">
       ※「打あわせ可」は0件表示のデザイン確認用のため、現在データをセットしていません。
     </p>
   </div>

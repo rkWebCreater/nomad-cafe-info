@@ -68,8 +68,11 @@ const areaList = [
 
     </div>
 
-    <!-- コピーライト -->
+    <!-- コピーライト・運営会社 -->
     <div class="footer-bottom">
+      <div class="footer-meta-links">
+        <NuxtLink to="/company" class="meta-link">運営会社</NuxtLink>
+      </div>
       <small class="copyright">&copy; {{ new Date().getFullYear() }} Nomad Cafe Info. All rights reserved.</small>
     </div>
   </footer>
@@ -92,7 +95,7 @@ const areaList = [
     flex-direction: column; /* SP: 縦並び */
     gap: 32px;
 
-    @media (min-width: 768px) {
+    @media (min-width: 769px) {
       flex-direction: row; /* PC: 横並び */
       justify-content: space-between;
       align-items: flex-start;
@@ -102,7 +105,7 @@ const areaList = [
     .footer-brand {
       max-width: 280px;
 
-      @media (min-width: 768px) {
+      @media (min-width: 769px) {
         flex: 1.2;
         max-width: 260px;
       }
@@ -122,7 +125,7 @@ const areaList = [
 
     /* ナビゲーション列ブロック */
     .footer-item {
-      @media (min-width: 768px) {
+      @media (min-width: 769px) {
         flex: 1;
         max-width: 220px;
       }
@@ -144,7 +147,7 @@ const areaList = [
         flex-wrap:wrap ;
         gap: 10px;
 
-        @media (min-width: 768px) {
+        @media (min-width: 769px) {
           flex-direction: column;
           gap: 8px;
         }
@@ -164,12 +167,43 @@ const areaList = [
   }
 
   /* ----------------------------------
-     2. フッター下部（コピーライト）
+     2. フッター下部（コピーライト・運営会社）
   ---------------------------------- */
   .footer-bottom {
     margin-top: 40px;
     padding-top: 20px;
+    border-top: 0.5px solid var(--color-border);
     text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+
+    .footer-meta-links {
+      display: flex;
+      justify-content: center;
+      gap: 16px;
+    }
+
+    .meta-link {
+      color: var(--color-text);
+      text-decoration: none;
+      font-size: 0.8rem;
+      min-block-size: 24px;
+      display: inline-flex;
+      align-items: center;
+      transition: color 0.2s ease;
+
+      &:hover {
+        color: var(--color-accent);
+      }
+
+      &:focus-visible {
+        outline: 2px solid var(--color-accent);
+        outline-offset: 3px;
+        border-radius: 2px;
+      }
+    }
 
     .copyright {
       font-size: 0.75rem;

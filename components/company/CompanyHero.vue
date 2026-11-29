@@ -455,6 +455,14 @@ const emit = defineEmits<{
     padding-left: clamp(56px, 8.5vw, 128px);
   }
 
+  .hero-catchcopy:lang(en) {
+    top: clamp(112px, 12.5vw, 176px);
+  }
+
+  .hero-catchcopy:lang(en) .hero-catch-line.is-lead {
+    padding-left: 0;
+  }
+
   .hero-catch-big {
     font-size: clamp(34px, 3.8vw, 54px);
   }

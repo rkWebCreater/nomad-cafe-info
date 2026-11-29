@@ -85,8 +85,9 @@ export const COMPANY_TRANSLATIONS = {
     description: 'A web marketing company combining marketing and design to accelerate business growth.',
     langNavLabel: 'Language selector',
     heroCatch: [
-      { before: 'Make the ', big: 'Next move', after: '', isLead: false },
-      { before: '', big: 'First', after: '', isLead: true },
+      { before: 'Make', big: '', after: '', isLead: false },
+      { before: '', big: 'The Next Move', after: '', isLead: false },
+      { before: '', big: 'FIRST', after: '', isLead: true },
     ],
     problem: {
       heading: 'Are you attracting enough customers?',

@@ -115,7 +115,7 @@ const emit = defineEmits<{
 <style scoped>
 .hero {
   position: relative;
-  padding: 20px 20px 64px;
+  padding: 20px;
   overflow: hidden;
   background-color: var(--bg-base);
 }
@@ -364,7 +364,7 @@ const emit = defineEmits<{
    --------------------------------------------------------- */
 @media (min-width: 769px) {
   .hero {
-    padding: 0 48px 48px;
+    padding: 20px;
   }
 
   .hero-inner {
@@ -417,7 +417,7 @@ const emit = defineEmits<{
 
   .brand-m-block {
     width: clamp(220px, 24vw, 330px);
-    margin-left: -48px;
+    margin-left: -20px;
   }
 
   .brand-xd-row {

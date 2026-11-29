@@ -93,7 +93,7 @@ import {AREAS} from '~/constants/areas'
       }
       /*　エリア名　*/
       .area-name{
-              width: 100%;
+              width: calc(100% - 100px);
               height: 80px ;
               background: linear-gradient(rgb(49 26 7), rgb(155 107 71));
               border-radius: 10px;

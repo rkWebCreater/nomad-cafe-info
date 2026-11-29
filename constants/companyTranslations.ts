@@ -13,9 +13,8 @@ export const COMPANY_TRANSLATIONS = {
     description: 'マーケティングとデザインを掛け合わせ、ビジネスの成長を支援するWebマーケティング会社。',
     langNavLabel: '言語切り替え',
     heroCatch: [
-      { big: '次', small: 'なる' },
-      { big: '一手', small: 'を' },
-      { big: '先', small: 'に打て' },
+      { before: '次なる', big: '一手', after: 'を', isLead: false },
+      { before: '', big: '先', after: 'に打て', isLead: true },
     ],
     problem: {
       heading: '集客、足りていますか？',
@@ -86,9 +85,8 @@ export const COMPANY_TRANSLATIONS = {
     description: 'A web marketing company combining marketing and design to accelerate business growth.',
     langNavLabel: 'Language selector',
     heroCatch: [
-      { big: '', small: 'Make the' },
-      { big: 'Next move', small: '' },
-      { big: 'First', small: '' },
+      { before: 'Make the ', big: 'Next move', after: '', isLead: false },
+      { before: '', big: 'First', after: '', isLead: true },
     ],
     problem: {
       heading: 'Are you attracting enough customers?',
@@ -159,9 +157,8 @@ export const COMPANY_TRANSLATIONS = {
     description: '将市场营销与设计相结合，助力企业实现业务增长的网络营销公司。',
     langNavLabel: '语言切换',
     heroCatch: [
-      { big: '先', small: '人一步' },
-      { big: '落', small: '下' },
-      { big: '先手', small: '' },
+      { before: '先人一步', big: '落下', after: '', isLead: false },
+      { before: '', big: '先手', after: '', isLead: true },
     ],
     problem: {
       heading: '您的获客量足够吗？',

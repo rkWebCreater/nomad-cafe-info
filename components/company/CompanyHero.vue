@@ -101,9 +101,11 @@ const emit = defineEmits<{
           v-for="(line, idx) in heroCatch"
           :key="idx"
           class="hero-catch-line"
+          :class="{ 'is-lead': line.isLead }"
         >
+          <span v-if="line.before" class="hero-catch-small">{{ line.before }}</span>
           <strong v-if="line.big" class="hero-catch-big">{{ line.big }}</strong>
-          <span v-if="line.small" class="hero-catch-small">{{ line.small }}</span>
+          <span v-if="line.after" class="hero-catch-small">{{ line.after }}</span>
         </span>
       </p>
     </div>
@@ -314,13 +316,13 @@ const emit = defineEmits<{
 
 .hero-catchcopy {
   position: absolute;
-  top: clamp(92px, 26vw, 120px);
+  top: clamp(104px, 28vw, 134px);
   right: clamp(8px, 4vw, 24px);
   margin: 0;
   display: flex;
   flex-direction: column;
-  align-items: flex-start;
-  gap: clamp(4px, 1.5vw, 8px);
+  align-items: flex-end;
+  gap: clamp(4px, 1.4vw, 8px);
   font-family: 'Yu Mincho', 'Hiragino Mincho ProN', 'Noto Serif JP', serif;
   color: #1a1a1a;
   line-height: 1.15;
@@ -330,30 +332,31 @@ const emit = defineEmits<{
   font-family: inherit;
 }
 
-.hero-catchcopy:lang(ja) .hero-catch-big {
-  font-size: clamp(35px, 7vw, 40px);
-}
-
 .hero-catch-line {
   display: inline-flex;
   align-items: baseline;
-  gap: 2px;
+  white-space: nowrap;
 }
 
 .hero-catch-line:first-child {
-  padding-left: 0.35em;
+  padding-right: clamp(10px, 3vw, 20px);
 }
 
 .hero-catch-big {
-  font-size: clamp(24px, 7vw, 32px);
+  font-size: clamp(20px, 5.6vw, 26px);
   font-weight: 500;
   letter-spacing: 0.06em;
 }
 
+.hero-catch-line.is-lead .hero-catch-big {
+  font-size: clamp(30px, 8.2vw, 38px);
+  font-weight: 500;
+}
+
 .hero-catch-small {
-  font-size: clamp(12px, 3.4vw, 15px);
+  font-size: clamp(13px, 3.6vw, 17px);
   font-weight: 400;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.06em;
 }
 
 /* ---------------------------------------------------------
@@ -361,8 +364,12 @@ const emit = defineEmits<{
    --------------------------------------------------------- */
 @media (min-width: 769px) {
   .hero {
-    padding: 0 48px 56px;
-    min-height: clamp(500px, 50vw, 760px);
+    padding: 0 48px 48px;
+  }
+
+  .hero-inner {
+    max-width: 1280px;
+    margin: 0 auto;
   }
 
   .hero-grid-bg {
@@ -375,23 +382,23 @@ const emit = defineEmits<{
   }
 
   .hero-watermark .wm-top {
-    font-size: clamp(150px, 18vw, 260px);
+    font-size: clamp(140px, 17vw, 240px);
   }
 
   .hero-watermark .wm-bottom {
-    font-size: clamp(220px, 27vw, 390px);
-    margin-top: 28px;
+    font-size: clamp(200px, 25vw, 360px);
+    margin-top: 20px;
   }
 
   .hero-cross-watermark {
-    left: -36px;
-    top: clamp(230px, 26vw, 370px);
-    width: clamp(240px, 28vw, 400px);
-    height: clamp(240px, 28vw, 400px);
+    left: -24px;
+    top: clamp(210px, 24vw, 340px);
+    width: clamp(220px, 25vw, 360px);
+    height: clamp(220px, 25vw, 360px);
   }
 
   .hero-cross-fallback {
-    font-size: clamp(220px, 26vw, 370px);
+    font-size: clamp(200px, 24vw, 340px);
   }
 
   .lang-switcher {
@@ -409,38 +416,51 @@ const emit = defineEmits<{
   }
 
   .brand-m-block {
-    width: clamp(220px, 24vw, 350px);
+    width: clamp(220px, 24vw, 330px);
     margin-left: -48px;
   }
 
   .brand-xd-row {
-    gap: clamp(32px, 5.2vw, 76px);
-    margin-top: clamp(24px, 3vw, 44px);
-    margin-left: clamp(24px, 4vw, 64px);
+    gap: clamp(24px, 4vw, 56px);
+    margin-top: clamp(16px, 2vw, 28px);
+    margin-left: clamp(20px, 3.2vw, 52px);
   }
 
   .brand-x {
-    font-size: clamp(64px, 7.5vw, 108px);
+    font-size: clamp(60px, 7vw, 96px);
     margin-top: 0;
   }
 
   .brand-d-block {
-    width: clamp(180px, 20vw, 290px);
+    width: clamp(180px, 20vw, 280px);
   }
 
   .brand-d-label {
-    font-size: clamp(24px, 2.7vw, 38px);
+    font-size: clamp(24px, 2.6vw, 36px);
   }
 
   .hero-catchcopy {
-    top: clamp(88px, 10vw, 148px);
-    right: clamp(8%, 14vw, 210px);
-    gap: clamp(16px, 2.2vw, 32px);
+    top: clamp(144px, 16vw, 224px);
+    left: clamp(46%, 47vw, 49%);
+    right: auto;
+    align-items: flex-start;
+    gap: clamp(8px, 1vw, 14px);
   }
 
-  .hero-catch-big,
-  .hero-catchcopy:lang(ja) .hero-catch-big {
-    font-size: clamp(54px, 6.2vw, 88px);
+  .hero-catch-line:first-child {
+    padding-right: 0;
+  }
+
+  .hero-catch-line.is-lead {
+    padding-left: clamp(56px, 8.5vw, 128px);
+  }
+
+  .hero-catch-big {
+    font-size: clamp(34px, 3.8vw, 54px);
+  }
+
+  .hero-catch-line.is-lead .hero-catch-big {
+    font-size: clamp(52px, 5.8vw, 84px);
   }
 
   .hero-catch-small {

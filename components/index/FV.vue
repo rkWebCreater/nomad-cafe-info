@@ -12,7 +12,6 @@
             alt="屋外でPC"
             preload
             fetchpriority="high"
-            loading="null"
             sizes="xs:200px md:300px"
           />
           <!--
@@ -54,7 +53,6 @@
              class="hero-video md:hidden"
              preload
              fetchpriority="high"
-             loading="null"
              sizes="xs:100px md:150px"
           />
 
@@ -67,7 +65,6 @@
             alt="落ち着いたカフェの内観"
             preload
             fetchpriority="high"
-            loading="null"
             sizes="xs:100px md:150px"
           />
         </div>
@@ -76,8 +73,8 @@
 
       <!-- 右側：テキストエリア -->
       <div class="hero-content">
-        <p class="hero-subtext-top">今日の仕事はどこでしよう？</p>
-        <p class="hero-subtext-detail">Wi-Fi、電源があるところがいいなぁ</p>
+        <p class="hero-subtext sub1">今日の仕事はどこでしよう？</p>
+        <p class="hero-subtext sub2">Wi-Fi、電源があるところがいいなぁ</p>
         <h1 class="hero-title">
           <span class="title-line-1">
             <span class="emphasis">集 中</span>
@@ -125,17 +122,15 @@ const props = withDefaults(defineProps<TopHeroProps>(), {
      -------------------------------------------------- */
   position: relative;
   width: 100%;
-  min-height: 80vh;
   color: var(--color-text);
   background: var(--color-base);
   background-image: radial-gradient(rgba(217, 207, 198, 0.15) 1px, transparent 0), radial-gradient(rgba(231, 211, 194, 0.1) 1px, transparent 0);
   background-size: 20px 21px;
-  background-position: 0, 0, 10px 5px;
+  background-position: 0 0, 10px 5px;
   display: flex;
   align-items: center;
   justify-content: center;
   padding: 3rem 1.25rem;
-  overflow: hidden;
   box-sizing: border-box;
   
 
@@ -185,21 +180,27 @@ const props = withDefaults(defineProps<TopHeroProps>(), {
       &.main-img {
         grid-column: 3 / 11;
         grid-row: 1 / 6;
-        animation:moveScale 2s ease-in-out infinite; 
+        @media (prefers-reduced-motion: no-preference) {
+          animation: moveScale 6s ease-in-out infinite;
+        }
       }
 
       /* 2. 下段左画像：少し上に配置（2〜6行目、左半分） */
       &.coffee-img{
         grid-column: 2/ 7;
         grid-row: 7/ 11;
-        animation: moveSide 2s ease-in-out infinite; 
+        @media (prefers-reduced-motion: no-preference) {
+          animation: moveSide 5.5s ease-in-out infinite;
+        }
       }
 
       /* 3. 下段右画像：少し下に配置（7〜10行目、右半分・互い違い） */
       &.interior-img {
         grid-column: 8 / 12;
         grid-row: 8 / 12;
-        animation: moveUnder 1.5s ease-out infinite; 
+        @media (prefers-reduced-motion: no-preference) {
+          animation: moveUnder 5s ease-in-out infinite;
+        }
       }
     
     }
@@ -215,20 +216,14 @@ const props = withDefaults(defineProps<TopHeroProps>(), {
     top:0;
     right:0;
 
-    .hero-subtext-top {
+    .hero-subtext {
       font-size: 0.5rem;
       letter-spacing: 0.2em;
-      color: #533c2b;
+      color: var(--color-text);
       margin: 0 0 0.4rem 0;
       font-weight: 500;
     }
 
-    .hero-subtext-detail {
-      font-size: 0.5rem;
-      letter-spacing: 0.15em;
-      color: #6e5949;
-      margin: 0 0 1.8rem 0;
-    }
 
     .hero-title {
       font-family: 'Zen Kurenaido', sans-serif;
@@ -297,18 +292,18 @@ const props = withDefaults(defineProps<TopHeroProps>(), {
 
     .hero-content {
       padding-left: 1rem;
+      left: 50%;
+      transform: translateX(-50%);
 
-      .hero-subtext-top {
+      .hero-subtext {
         font-size: 0.8rem;
         letter-spacing: 0.3em;
         margin-bottom: 0.5rem;
+      }
+      .sub1{
         top:-100%;
       }
-
-      .hero-subtext-detail {
-        font-size: 0.8rem;
-        letter-spacing: 0.3em;
-        margin-bottom: 2.5rem;
+      .sub2{
         top:-70%;
       }
 
@@ -339,6 +334,33 @@ const props = withDefaults(defineProps<TopHeroProps>(), {
         }
       }
     }
+  }
+}
+
+@keyframes moveScale {
+  0%, 100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.025);
+  }
+}
+
+@keyframes moveSide {
+  0%, 100% {
+    transform: translateX(0);
+  }
+  50% {
+    transform: translateX(4px);
+  }
+}
+
+@keyframes moveUnder {
+  0%, 100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(5px);
   }
 }
 </style>

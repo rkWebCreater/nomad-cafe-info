@@ -85,7 +85,7 @@ const handleSearch = () => {
 /*検索バーの下の※注意書き */
 .attention p{
   font-size:12px;
-  @media(min-width:768px){
+  @media(min-width:769px){
     font-size:14px;
   }
 }

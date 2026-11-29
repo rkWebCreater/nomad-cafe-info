@@ -40,7 +40,7 @@ import {AREAS} from '~/constants/areas'
   </div>
 </template>
 
-<style>
+<style scoped>
 /*PC,SP 共通 */
 #cafeArea{
 

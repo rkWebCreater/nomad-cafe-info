@@ -212,8 +212,8 @@ const subCafes = computed(() => dailyCafes.value.slice(1, DISPLAY_COUNT))
       display: inline-block;
       align-self: flex-start;
       font-size: 0.75rem;
-      color: rgb(255, 246, 212);
-      background: rgba(223, 162, 116, 0.3);
+      color: #fffdf5;
+      background: #6e38104d;
       backdrop-filter: blur(4px);
       padding: 3px 10px;
       border-radius: 20px;

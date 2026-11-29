@@ -5,7 +5,7 @@ interface Props {
 }
 
 const props = withDefaults(defineProps<Props>(), {
-  duration: 3500
+  duration: 4000
 })
 
 // ページ遷移後も保持される、ローディング表示済み状態
@@ -14,10 +14,12 @@ const hasShownLoading = useState<boolean>(
   () => false
 )
 
+// ローディング画面の表示状態
 const isVisible = ref(!hasShownLoading.value)  //初回だけ表示
 const isFading = ref(false)
 const videoRef = useTemplateRef<HTMLVideoElement>('videoRef')
 
+// タイマーの参照を保持する変数
 let fadeTimer: ReturnType<typeof setTimeout> | null = null
 let hideTimer: ReturnType<typeof setTimeout> | null = null
 
@@ -31,11 +33,13 @@ const videoSrc = computed(() => {
   return `${normalizedBase}images/loading/loading.mp4`
 })
 
+// タイマーをクリアする関数
 const clearTimers = () => {
   if (fadeTimer) clearTimeout(fadeTimer)
   if (hideTimer) clearTimeout(hideTimer)
 }
 
+// オーバーレイを非表示にする関数
 const hideOverlay = (delay: number) => {
   clearTimers()
   isFading.value = true
@@ -44,6 +48,7 @@ const hideOverlay = (delay: number) => {
   }, delay)
 }
 
+// 初回表示時にローディング画面を表示する
 onMounted(() => {
   //2回目以降は表示しない
   if(!isVisible.value) return
@@ -55,7 +60,7 @@ onMounted(() => {
   }
 
   fadeTimer = setTimeout(() => {
-    hideOverlay(700)
+    hideOverlay(800)
   }, props.duration)
 })
 

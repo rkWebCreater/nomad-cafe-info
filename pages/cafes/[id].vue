@@ -87,11 +87,6 @@ const othersCafes = computed(() => {
             </div>
 
             <div class="info-item">
-              <dt class="text-xs font-bold text-[#8c7a6b] tracking-wider mb-1">雰囲気 ☕️</dt>
-              <dd class="text-sm text-gray-800">{{ cafe.atmosphere || cafe.nomadInfo?.atmosphere || '作業しやすい環境' }}</dd>
-            </div>
-
-            <div class="info-item">
               <dt class="text-xs font-bold text-[#8c7a6b] tracking-wider">💻 HP</dt>
               <dd class="text-sm text-center bg-[#fff9f0] p-2 rounded-md ">
                 <a v-if="cafe.website" 
@@ -117,7 +112,7 @@ const othersCafes = computed(() => {
     <div v-if="othersCafes && othersCafes.length > 0" :key="cafeId" class="cafe-cards-section ml-auto mr-auto mt-12">
       <h2 class="cafe-cards-ttl font-bold text-xl mb-2 text-[#7a583a]">他のおすすめカフェ</h2>
       <p class="canSlide text-gray-400 text-xs mb-4">＜ーー スライドできます ーー＞</p>
-      <CafeSlider :allCafes="othersCafes" state-key="detail-recommendations"/>
+      <CafeSlider :allCafes="othersCafes" state-key="detail-recommendations" class="ml-auto"/>
     </div>
 
   </div>
@@ -150,7 +145,7 @@ const othersCafes = computed(() => {
   flex-direction: column;
   justify-content: center;
 
-  @media (min-width:768px){
+  @media (min-width:769px){
     flex-direction : row ;
   }
 }
@@ -206,7 +201,7 @@ const othersCafes = computed(() => {
   grid-template-columns: 1fr; /* SPは1列 */
   gap: 24px;
 
-  @media (min-width: 768px) {
+  @media (min-width: 769px) {
     width:50%;
     gap: 40px;
     padding: 36px;
@@ -225,7 +220,7 @@ const othersCafes = computed(() => {
       
     }
   }
-  @media (min-width: 768px) {
+  @media (min-width: 769px) {
      .info-column{
 
         .border-left{
@@ -241,7 +236,7 @@ const othersCafes = computed(() => {
     flex-direction: column;
     gap: 1px;
 
-   @media (min-width:768px){
+   @media (min-width:769px){
     gap:4px;
 
    }

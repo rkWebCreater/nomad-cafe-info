@@ -18,8 +18,7 @@ export const useCafe = () => {
   const nowTimeNum = now.getHours() * 100 + now.getMinutes() // 現在時刻を数値化 例：14:30 → 1430
 
   // 営業時間を開店時間と閉店時間に分ける
-  const [openTime, closeTime] = businessHours.replace(/[^0-9-]/g, '')
-                                             .split('-').map(Number)
+  const [openTime, closeTime] = businessHours.replace(/[^0-9-]/g, '').split('-').map(Number)
 
   // まず存在するかチェック
   if (openTime === undefined || closeTime === undefined) {

@@ -53,7 +53,7 @@ export const useSearch = () => {
     // キーワード文字列をスペース区切りで配列化  rawKeyword ? ... : [] （三項演算子） rawKeywordに文字が入っていたら後半の処理を実行　空なら空の配列[]を返す
     // .split(/\s+/) : 1つ以上の半角/全角スペースで分割
     // .filter(Boolean) : 空文字 ("") を除外　JavaScript では Boolean("") は false になるため、.filter(Boolean) と書くだけで空要素がキレイに消えます。
-    const keywords: string[] = rawKeyword? rawKeyword.replace(/ /g, ' ').split(/\s+/).filter(Boolean): [] 
+    const keywords: string[] = rawKeyword ? rawKeyword.split(/\s+/).filter(Boolean) : [] 
 
     if (keywords.length === 0 && !area && !tags.length) return allCafes
 
@@ -72,7 +72,10 @@ export const useSearch = () => {
        
         // 2. 設備キーワード（電源、Wi-Fi、モーニングなど）に一致し、かつ店舗で利用可能か
         const inFeature = (Object.keys(FEATURE_KEYWORDS) as FeatureKey[])
-        .some((featureKey) => FEATURE_KEYWORDS[featureKey].keywords.includes(kw) && cafe.features[featureKey]?.available === true) 
+          .some((featureKey) =>
+            FEATURE_KEYWORDS[featureKey].keywords.some((k) => k.toLowerCase() === kw) &&
+            cafe.features[featureKey]?.available === true
+          ) 
 
         return inText || inFeature
       })

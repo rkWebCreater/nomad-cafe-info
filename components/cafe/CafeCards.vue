@@ -43,13 +43,13 @@ const optimizedImageUrl = computed(() => {
     />
     <div class="p-5 grid grid-rows-[auto_1fr_auto] gap-1 content-between card-body-height flex-1 bg-white rounded-b-lg">
       <div>
-        <span class="c-cafe-area text-xs bg-amber-100 text-amber-800 font-semibold px-2.5 py-0.5 rounded inline-block">{{ cafe.areaNameJa }}</span>
-        <h3 class="c-cafe-title font-bold mt-2 min-h-[1.5rem] px-1 py-0.5 line-clamp-2">{{ cafe.name }}</h3>
+        <span class="cafe-area text-xs bg-amber-100 text-amber-800 font-semibold px-2.5 py-0.5 rounded inline-block">{{ cafe.areaNameJa }}</span>
+        <h3 class="cafe-title font-bold mt-2 min-h-[1.5rem] px-1 py-0.5 line-clamp-2">{{ cafe.name }}</h3>
       </div>
       <div class="flex flex-col justify-start">
         <ClientOnly>
-          <p class="c-cafe-meta text-sm mt-1">🕒 {{ cafe.businessHours }}</p>
-          <p class="c-cafe-meta text-sm mt-1">📍 {{ cafe.address }}</p>
+          <p class="cafe-meta text-sm mt-1">🕒 {{ cafe.businessHours }}</p>
+          <p class="cafe-meta text-sm mt-1">📍 {{ cafe.address }}</p>
         </ClientOnly>
       </div>
       <div class="tags mt-2 flex gap-2 text-xs text-gray-500">
@@ -84,11 +84,11 @@ const optimizedImageUrl = computed(() => {
   overflow: hidden;
 }
 
-.c-cafe-title {
+.cafe-title {
   color: var(--color-text);
 }
 
-.c-cafe-meta {
+.cafe-meta {
   color: var(--color-muted);
 }
 
@@ -104,18 +104,6 @@ const optimizedImageUrl = computed(() => {
   }
 }
 
-@media (max-width: 767px) {
-  .card-link .cafe-name {
-    font-size: 16px;
-  }
-}
-
-@media (min-width: 768px) {
-  .card-link .cafe-name {
-    font-size: 20px;
-    line-height: 25px;
-  }
-}
 </style>
 
 <!-- 

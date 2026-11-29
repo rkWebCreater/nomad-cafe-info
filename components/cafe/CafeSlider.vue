@@ -54,7 +54,7 @@ const swiperBreakpoints = {
     centeredSlides: false,
     spaceBetween: 15
   },
-  768: {
+  769: {
     slidesPerView: 3,
     centeredSlides: false,
     spaceBetween: 20

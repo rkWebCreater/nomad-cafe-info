@@ -54,12 +54,12 @@ function resetFilters() {
     <div class="btns flex justify-center gap-4 mt-8">
      
      <!-- 絞り込みボタン -->
-     <button @click="applyFilters" class="btn bg-[#7A583A] text-white px-6 py-2.5 rounded-full transition-colors duration-200 shadow-sm">
+     <button @click="applyFilters" type="button" class="btn bg-[#7A583A] text-white px-6 py-2.5 rounded-full transition-colors duration-200 shadow-sm">
       絞り込み
      </button>
 
      <!-- リセットボタン -->
-     <button @click="resetFilters" class="btn bg-[#dcdcdc] text-[#7A583A] px-6 py-2.5 rounded-full transition-colors duration-200 shadow-sm">
+     <button @click="resetFilters" type="button" class="btn bg-[#dcdcdc] text-[#7A583A] px-6 py-2.5 rounded-full transition-colors duration-200 shadow-sm">
        リセット
      </button>
     
@@ -68,11 +68,11 @@ function resetFilters() {
   </section>
 </template>
 
-<style>
+<style scoped>
 .section-ttl{
   font-size:18px;
 
-  @media (min-width:768px){
+  @media (min-width:769px){
         font-size:25px;
   }
   

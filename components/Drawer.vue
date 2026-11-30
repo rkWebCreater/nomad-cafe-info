@@ -1,129 +1,475 @@
-<!-- ドロワーメニューのコンポーネント -->
+<!-- ヘッダー＆ドロワーメニューのコンポーネント -->
 <template>
-  <div>
-    <!-- ハンバーガーボタン（トリガー） -->
-    <!-- :class="{ 'is-active': isOpen }" で、isOpenがtrueの時だけ自動でクラスがつきます -->
-    <button 
-      id="menu-trigger" 
-      :class="{ 'is-active': isOpen }" 
-      :aria-expanded="isOpen"
-      :aria-label="isOpen ? 'メニューを閉じる' : 'メニューを開く'"
-      @click="toggleMenu">
-      <span></span>
-      <span></span>
-    </button>
+  <div class="site-header-wrapper">
+    <!-- 固定ヘッダー分のレイアウト余白 -->
+    <div class="header-spacer" aria-hidden="true"></div>
+
+    <!-- 固定ヘッダーバー（PCはスクロール中非表示・停止時に出現 / スマホは常時表示） -->
+    <header class="site-header" :class="{ 'is-hidden-on-scroll': isHeaderHiddenOnPc }">
+      <div class="header-inner">
+        <NuxtLink to="/" class="header-brand" aria-label="Nomad Cafe Info トップページへ" @click="closeMenu">
+          <img
+            src="/images/Logo/nomad_cafe_info.webp"
+            alt="Nomad Cafe Info"
+            width="140"
+            height="31"
+            class="header-logo"
+          />
+        </NuxtLink>
+
+        <!-- PCナビゲーション -->
+        <nav class="pc-nav" aria-label="メインナビゲーション">
+          <ul class="pc-nav-list">
+            <li v-for="item in headerNavItems" :key="item.id">
+              <NuxtLink :to="item.path" class="pc-nav-link">
+                {{ item.name }}
+              </NuxtLink>
+            </li>
+          </ul>
+          <NuxtLink to="/#partner-about" class="partner-pill-link">
+            運営・掲載について
+          </NuxtLink>
+        </nav>
+
+        <!-- ハンバーガーボタン（トリガー） -->
+        <button
+          id="menu-trigger"
+          type="button"
+          :class="{ 'is-active': isOpen }"
+          :aria-expanded="isOpen"
+          aria-controls="drawer-menu"
+          :aria-label="isOpen ? 'メニューを閉じる' : 'メニューを開く'"
+          @click="toggleMenu"
+        >
+          <span></span>
+          <span></span>
+        </button>
+      </div>
+    </header>
+
+    <!-- 背景オーバーレイ（クリックでドロワーを閉じる） -->
+    <Transition name="fade-backdrop">
+      <div
+        v-if="isOpen"
+        class="drawer-backdrop"
+        aria-hidden="true"
+        @click="closeMenu"
+      ></div>
+    </Transition>
 
     <!-- ドロワーメニュー本体 -->
-    <!-- こちらも、isOpenがtrueの時だけ 'is-open' クラスが合体します -->
-    <div :class="['drawer-menu', { 'is-open': isOpen }]" id="drawer-menu">
-      <nav class="drawer-nav">
+    <div
+      id="drawer-menu"
+      :class="['drawer-menu', { 'is-open': isOpen }]"
+      :aria-hidden="!isOpen"
+      :inert="!isOpen"
+    >
+      <nav class="drawer-nav" aria-label="ドロワーナビゲーション">
         <div class="tag-section">
-          <TagSection class="tagConpo"/>
+          <TagSection class="tagConpo" />
         </div>
-        <ul>
-          <!-- @click="closeMenu" を仕込むことで、リンクを踏んだ瞬間に自動でドロワーが閉じます v-forによる繰り返し処理-->
+
+        <ul class="drawer-links">
           <li v-for="item in menuItem" :key="item.id">
-            <NuxtLink  :to="item.path" @click="closeMenu" class="menu_text_color">{{item.name }}</NuxtLink>
+            <NuxtLink :to="item.path" class="menu_text_color" @click="closeMenu">
+              {{ item.name }}
+            </NuxtLink>
           </li>
-          <!-- ここまでv-forによる繰り返し処理 -->
         </ul>
+
+        <!-- 運営会社・マーケティング支援への導線カード -->
+        <div class="drawer-company-card">
+          <p class="drawer-company-label">OPERATED BY</p>
+          <p class="drawer-company-name">M×D Marketing &amp; Design</p>
+          <p class="drawer-company-desc">
+            掲載カフェの集客・Webマーケティングを支援しています。
+          </p>
+          <NuxtLink to="/company" class="drawer-company-btn" @click="closeMenu">
+            運営会社・支援内容を見る →
+          </NuxtLink>
+        </div>
       </nav>
     </div>
-
   </div>
 </template>
 
-<style scoped>
-/* ===================================================
-   ハンバーガーボタン（メニューを開閉するボタン）*/
-#menu-trigger {
-  width: 30px;
-  height: 30px;
-  position: fixed;
-  top: 3%;
-  right: 1%;
-  background: rgba(53, 32, 16, 1); /* ボタンの背景色（お好みで変えてください） */
-  border: none;
-  border-radius: 4px;
-  cursor: pointer;
-  z-index: 10000; /* メニュー本体より上に表示 */
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  align-items: center;
-  gap: 6px; /* 2本線の間隔 */
- 
-   /*ボタンの2本線*/
-   span {
-      display: block;
-      width:20px;
-      height: 2px;
-      background: #ffffff; /* 線の色 */
-      transition: transform 0.3s, opacity 0.3s; /* ✖に変わるアニメーション速度 */
-   }
+<script setup lang="ts">
+const route = useRoute()
+const isOpen = ref(false)
+const isDesktop = ref(false)
+const isScrolling = ref(false)
 
+let scrollStopTimer: ReturnType<typeof setTimeout> | null = null
+let hashScrollTimer: ReturnType<typeof setTimeout> | null = null
+let lastScrollY = 0
+let desktopMediaQuery: MediaQueryList | null = null
+
+const isHeaderHiddenOnPc = computed(
+  () => isDesktop.value && isScrolling.value && !isOpen.value
+)
+
+const toggleMenu = () => {
+  isOpen.value = !isOpen.value
 }
-@media (min-width:769px){
 
- #menu-trigger {
-               width: 40px;
-               height: 40px;
-               gap: 5px;
+const closeMenu = () => {
+  isOpen.value = false
+}
 
-            span{
-                 width: 24px;
-                 height:3px;
-            }
-          
+const clearScrollTimer = () => {
+  if (scrollStopTimer) {
+    clearTimeout(scrollStopTimer)
+    scrollStopTimer = null
   }
 }
 
-.is-active{
-                   
-/*メニューが開いた時（JSで .is-active がついた時）の✖アニメーション */
-         & span{
-              &:nth-child(1){
-                             transform: translateY(4px) rotate(225deg);
-              }
-              &:nth-child(2){
-                            transform: translateY(-4px) rotate(315deg);
-              }
-         }
-
+const handleDesktopMediaChange = (event: MediaQueryListEvent) => {
+  isDesktop.value = event.matches
+  if (!isDesktop.value) {
+    clearScrollTimer()
+    isScrolling.value = false
+  }
 }
 
+const handleScroll = () => {
+  if (!isDesktop.value || isOpen.value) return
 
+  const currentY = window.scrollY
+  if (Math.abs(currentY - lastScrollY) < 2) return
+  lastScrollY = currentY
+
+  // スクロール中はヘッダーを隠す
+  isScrolling.value = true
+  clearScrollTimer()
+
+  // スクロール動作が止まったタイミングでヘッダーを再出現させる
+  scrollStopTimer = setTimeout(() => {
+    isScrolling.value = false
+    scrollStopTimer = null
+  }, 240)
+}
+
+const headerNavItems = [
+  { id: 1, name: '営業中のカフェ', path: '/#nowOpenCafe' },
+  { id: 2, name: 'エリア', path: '/#cafeArea' },
+  { id: 3, name: 'タグ', path: '/#cafeTag' },
+  { id: 4, name: 'おすすめ', path: '/#new-reco-cafe' },
+]
+
+const menuItem = [
+  { id: 1, name: 'トップページ', path: '/' },
+  { id: 2, name: '営業中のカフェ', path: '/#nowOpenCafe' },
+  { id: 3, name: 'エリアから探す', path: '/#cafeArea' },
+  { id: 4, name: '今日のおすすめカフェ', path: '/#new-reco-cafe' },
+  { id: 5, name: '運営・掲載について', path: '/#partner-about' },
+]
+
+const scrollToTarget = (targetId: string) => {
+  if (!targetId) return
+
+  if (import.meta.client) {
+    const targetElement = document.getElementById(targetId)
+    if (targetElement) {
+      const headerHeight = 76
+      const targetPosition =
+        targetElement.getBoundingClientRect().top + window.scrollY - headerHeight
+
+      window.scrollTo({
+        top: Math.max(0, targetPosition),
+        behavior: 'smooth',
+      })
+    }
+  }
+}
+
+const clearHashScrollTimer = () => {
+  if (hashScrollTimer) {
+    clearTimeout(hashScrollTimer)
+    hashScrollTimer = null
+  }
+}
+
+const checkAndScroll = () => {
+  clearHashScrollTimer()
+  const hash = route.hash
+  if (hash) {
+    const targetId = hash.replace('#', '')
+    hashScrollTimer = setTimeout(() => {
+      scrollToTarget(targetId)
+      hashScrollTimer = null
+    }, 100)
+  }
+}
+
+const handleKeydown = (e: KeyboardEvent) => {
+  if (e.key === 'Escape' && isOpen.value) {
+    closeMenu()
+  }
+}
+
+onMounted(() => {
+  checkAndScroll()
+  lastScrollY = window.scrollY
+  desktopMediaQuery = window.matchMedia('(min-width: 769px)')
+  isDesktop.value = desktopMediaQuery.matches
+  desktopMediaQuery.addEventListener('change', handleDesktopMediaChange)
+  window.addEventListener('scroll', handleScroll, { passive: true })
+  window.addEventListener('keydown', handleKeydown)
+})
+
+onUnmounted(() => {
+  clearScrollTimer()
+  clearHashScrollTimer()
+  desktopMediaQuery?.removeEventListener('change', handleDesktopMediaChange)
+  window.removeEventListener('scroll', handleScroll)
+  window.removeEventListener('keydown', handleKeydown)
+})
+
+watch(
+  () => route.hash,
+  () => {
+    checkAndScroll()
+  }
+)
+
+watch(
+  () => route.fullPath,
+  () => {
+    closeMenu()
+  }
+)
+</script>
+
+<style scoped>
+/* ===================================================
+   固定ヘッダーバー
+=================================================== */
+.header-spacer {
+  height: 60px;
+}
+
+.site-header {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 60px;
+  z-index: 9990;
+  background: rgba(245, 239, 229, 0.9);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid rgba(214, 191, 167, 0.45);
+}
+
+.header-inner {
+  max-width: 1200px;
+  height: 100%;
+  margin: 0 auto;
+  padding: 0 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.header-brand {
+  display: inline-flex;
+  align-items: center;
+  text-decoration: none;
+  flex-shrink: 0;
+}
+
+.header-logo {
+  width: 122px;
+  height: auto;
+  display: block;
+}
+
+.pc-nav {
+  display: none;
+}
+
+@media (min-width: 769px) {
+  .header-spacer {
+    height: 68px;
+  }
+
+  .site-header {
+    height: 68px;
+    transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.24s ease;
+    will-change: transform, opacity;
+  }
+
+  /* PC表示のみ：スクロール中は非表示、スクロール停止時のみ出現 */
+  .site-header.is-hidden-on-scroll:not(:focus-within) {
+    transform: translateY(-100%);
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .site-header {
+      transition: opacity 0.15s ease;
+    }
+
+    .site-header.is-hidden-on-scroll:not(:focus-within) {
+      transform: none;
+    }
+  }
+
+  .header-inner {
+    padding: 0 28px;
+  }
+
+  .header-logo {
+    width: 146px;
+  }
+
+  .pc-nav {
+    display: flex;
+    align-items: center;
+    gap: 24px;
+    margin-left: auto;
+  }
+
+  .pc-nav-list {
+    list-style: none;
+    display: flex;
+    align-items: center;
+    gap: 22px;
+    margin: 0;
+    padding: 0;
+  }
+
+  .pc-nav-link {
+    font-size: 0.85rem;
+    font-weight: 500;
+    color: var(--color-text);
+    text-decoration: none;
+    letter-spacing: 0.04em;
+    transition: color 0.2s ease;
+  }
+
+  .pc-nav-link:hover {
+    color: #9e6b2b;
+  }
+
+  .partner-pill-link {
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: #3e2b24;
+    background: rgba(255, 252, 247, 0.9);
+    border: 1px solid var(--color-border);
+    padding: 7px 14px;
+    border-radius: 999px;
+    text-decoration: none;
+    letter-spacing: 0.03em;
+    transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+  }
+
+  .partner-pill-link:hover {
+    background: #3e2b24;
+    border-color: #3e2b24;
+    color: #fffaf2;
+  }
+}
 
 /* ===================================================
-   ドロワーメニュー本体（右側から出てくる白い画面）
+   ハンバーガーボタン
+=================================================== */
+#menu-trigger {
+  width: 38px;
+  height: 38px;
+  position: relative;
+  background: #3e2b24;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  z-index: 10002;
+  display: inline-flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+  transition: background-color 0.2s ease, transform 0.2s ease;
+}
+
+#menu-trigger:hover {
+  background: #553b2f;
+}
+
+#menu-trigger:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+#menu-trigger span {
+  display: block;
+  width: 18px;
+  height: 2px;
+  border-radius: 2px;
+  background: #ffffff;
+  transition: transform 0.3s ease, opacity 0.3s ease;
+}
+
+#menu-trigger.is-active span:nth-child(1) {
+  transform: translateY(4px) rotate(45deg);
+}
+
+#menu-trigger.is-active span:nth-child(2) {
+  transform: translateY(-4px) rotate(-45deg);
+}
+
+/* ===================================================
+   背景オーバーレイ
+=================================================== */
+.drawer-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(34, 21, 14, 0.42);
+  -webkit-backdrop-filter: blur(2px);
+  backdrop-filter: blur(2px);
+  z-index: 9998;
+}
+
+.fade-backdrop-enter-active,
+.fade-backdrop-leave-active {
+  transition: opacity 0.28s ease;
+}
+
+.fade-backdrop-enter-from,
+.fade-backdrop-leave-to {
+  opacity: 0;
+}
+
+/* ===================================================
+   ドロワーメニュー本体
 =================================================== */
 .drawer-menu {
   position: fixed;
   top: 0;
-  right: 0px;
-  width: 280px; /* メニューの横幅 */
-  height: 100vh; /* 画面全体の高さ */
-  background: var(--color-base); /* メニューの背景色 */
-  box-shadow: inset 4px 4px 0 1px #836b4242;
+  right: 0;
+  width: min(310px, 86vw);
+  height: 100dvh;
+  background: var(--color-base);
+  box-shadow: -8px 0 32px rgba(42, 26, 17, 0.16);
   z-index: 9999;
-  padding: 80px 24px 24px; /* ボタンと被らないように上をあける */
+  padding: 80px 22px 28px;
   box-sizing: border-box;
-  text-align:center;
-
-  /* ★ここが重要：初期状態は右側に隠しておく（GSAPなしで動かす肝） */
+  overflow-y: auto;
   transform: translateX(100%);
-  transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1); /* スムーズに動かす設定 */
+  transition: transform 0.36s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-/* メニューが開いた時（JSで .is-open がついた時）に画面内に戻す */
 .drawer-menu.is-open {
   transform: translateX(0);
 }
 
+.drawer-nav {
+  text-align: center;
+}
 
-/* ===================================================
-   メニューの中のリンク（ナビゲーション）
-=================================================== */
 .drawer-nav .tag-section {
   width: 100%;
   height: auto;
@@ -132,156 +478,112 @@
 
 /* Drawer内のTagSectionだけをコンパクトに調整 */
 .drawer-nav .tag-section .tagConpo {
-  padding-inline: 0;
+  padding: 0;
   margin-bottom: 24px;
+}
+
+.drawer-nav .tag-section .tagConpo :deep(.tag-eyebrow),
+.drawer-nav .tag-section .tagConpo :deep(.tag-desc) {
+  display: none;
 }
 
 .drawer-nav .tag-section .tagConpo :deep(.section-ttl) {
   font-size: 16px;
-  margin-bottom: 8px;
+  margin-bottom: 12px;
 }
 
-.drawer-nav .tag-section .tagConpo :deep(> p) {
-  display: none; /* Drawer内では説明文を非表示にする */
-}
-
-.drawer-nav .tag-section .tagConpo :deep(> div) {
+.drawer-nav .tag-section .tagConpo :deep(.tag-list) {
   gap: 8px;
 }
 
 .drawer-nav .tag-section .tagConpo :deep(.tag-btn) {
-  display: inline-flex;
-  width: auto;
-  align-items: center;
-  border-bottom: 0;
-  padding: 6px 12px;
+  padding: 6px 11px;
   font-size: 12px;
 }
-.drawer-nav ul {
+
+.drawer-nav .tag-section .tagConpo :deep(.btns) {
+  margin-top: 14px;
+  gap: 8px;
+}
+
+.drawer-nav .tag-section .tagConpo :deep(.btn) {
+  padding: 8px 14px;
+  font-size: 12px;
+}
+
+.drawer-links {
   list-style: none;
   padding: 0;
   margin: 0;
 }
 
-.drawer-nav li {
-  margin-bottom: 10px;
+.drawer-links li {
+  margin-bottom: 4px;
 }
 
-.drawer-nav a {
+.drawer-links a {
   display: block;
-  color: rgb(85, 46, 9);
+  color: var(--color-text);
   text-decoration: none;
-  font-size: 14px;
-  padding: 10px 0;
-  border-bottom: 1px solid #eee;
-  transition: color 0.2s;
+  font-size: 0.9rem;
+  font-weight: 500;
+  padding: 11px 0;
+  border-bottom: 1px solid rgba(214, 191, 167, 0.45);
+  transition: color 0.2s ease;
 }
 
-/* リンクにマウスを乗せたときの効果 */
-.drawer-nav a:hover {
-  color: rgb(201, 174, 130); /* お好みのアクセントカラーに */
+.drawer-links a:hover {
+  color: #9e6b2b;
+}
+
+/* ドロワー内の運営会社カード */
+.drawer-company-card {
+  margin-top: 24px;
+  padding: 16px;
+  border-radius: 14px;
+  background: #3e2b24;
+  color: #f5efe5;
+  text-align: left;
+}
+
+.drawer-company-label {
+  font-size: 0.65rem;
+  letter-spacing: 0.14em;
+  color: var(--color-accent);
+  margin: 0 0 4px;
+  font-weight: 700;
+}
+
+.drawer-company-name {
+  font-size: 0.9rem;
+  font-weight: 700;
+  margin: 0 0 6px;
+  color: #fffaf2;
+}
+
+.drawer-company-desc {
+  font-size: 0.75rem;
+  line-height: 1.55;
+  color: rgba(245, 239, 229, 0.84);
+  margin: 0 0 12px;
+}
+
+.drawer-company-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  padding: 9px 12px;
+  border-radius: 999px;
+  background: var(--color-accent);
+  color: #2b1d17;
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-decoration: none;
+  transition: opacity 0.2s ease;
+}
+
+.drawer-company-btn:hover {
+  opacity: 0.9;
 }
 </style>
-
-<script setup>
- /* import {ref , onMounted , watch } from 'vue'
-    import { useRoute } from 'vue-router' */
-  const route = useRoute()
-  //---------ドロワーメニューの開閉状態を真偽値( true / false) でリアクティブに管理  ref()
-  const isOpen = ref(false)
-
-  //メニューを開閉する関数  valueを書かないと認識しない
-  const toggleMenu = () =>{
-    isOpen.value = !isOpen.value
-  }
-
-  //メループを閉じる関数（リンクがクリックされたとき）
-  const closeMenu = () =>{
-    isOpen.value = false
-  }
-
-//---------ここまでドロワーメニューの開閉
-
-//-----ドロワーメニューの繰り返し処理
-  const menuItem = [
-             {id: 1 , name: 'トップページ' , path:'/' },
-             {id: 2 , name: '営業中のカフェ' , path:'/#nowOpenCafe'},
-             {id: 3 , name: 'エリアから探す' , path:'/#cafeArea'},
-             {id: 5 , name: '新着おすすめカフェ' , path:'/#new-reco-cafe'}
-  ]
-
-//-----ここまでドロワーメニューの繰り返し処理
-
-
-  //指定の要素へスムーズにスクロールする関数（vue, nuxt用に安全化）
-  const scrollToTarget = (targetId) =>{
-    if(!targetId) return
-
-    //サーバーサイドでの実行を防ぎ、ブラウザ上でのみ動作させる安全策
-    if(import.meta.client){
-        const targetElement = document.getElementById(targetId)
-        if(targetElement){
-            const headerHeight = 0 //固定ヘッダーがある場合は高さを指定(例:80)
-            const targetPosition = targetElement.getBoundingClientRect().top + window.scrollY - headerHeight
-        
-        window.scrollTo({
-                      top:targetPosition,
-                      behavior:'smooth'
-        })
-        
-        }
-    }
-  }
-
-  //ページ遷移時や読み込み時にハッシュ(#cafeAreaなど)があればスクロールを実行
-  const checkAndScroll = () =>{
-        const hash = route.hash //URLの#cafeAreaの部分を取得
-        if(hash){
-            const targetId = hash.replace('#' , '') //#を消してID名だけにする
-            //Nuxtの画面描画が100%完了するのを一瞬待ってからスクロールを走らせる
-            setTimeout(() =>{
-                scrollToTarget(targetId)},100)
-        }
-  }
-
-  //最初のページ読み込みのタイミングをフック
-  onMounted(()=>{
-    checkAndScroll()
-  })
-
-  //下部のスライダー同様、同じページ内でハッシュが変わった瞬間を監視してスクロール
-  watch(()=> route.hash , () =>{
-    checkAndScroll()
-  })
-
-  // TagSection 等からの遷移も含め、ルートが変わったらドロワーを自動で閉じる
-  watch(() => route.fullPath, () => {
-    closeMenu()
-  })
-  
-</script>
-<!-- Nuxt3 / Vue3】ドロワー＆スクロールコードの重要用語解説1. Vue / Nuxt の基本機能（関数）
-
-
- ref() （レフ） 日常のたとえ: 画面と連動する 「魔法のホワイトボード」解説: 普通の変数（let x = false）は、中身を書き換えても画面の見た目は変わりません。しかし ref(false) で囲むと、JavaScript側で isOpen.value = true に書き換えた瞬間に、画面側のHTML（ドロワーメニュー）も連動してパッと自動で開くようになります。
- このように画面をリアルタイムに動かす仕組みを「リアクティブ」と呼びます。
-  
- onMounted() （オン・マウンテッド）日常のたとえ: お店の 「オープン初日（開店の瞬間）」解説: ページがブラウザに表示され、HTMLの組み立てが100%完了した「一番最初の瞬間」に、中の処理（スクロールチェックなど）を1回だけ自動で実行してくれる案内役です。
-  
- watch() （ウォッチ）日常のたとえ: 24時間体制の 「監視カメラ」解説: 指定したデータ（今回はURLの #about-con などのハッシュ）をじーっと見張り続け、中身が変化した「その瞬間」を検知して、自動で次の処理（スクロール関数など）を呼び出してくれる防犯カメラのような機能です。
-  ブラウザ標準の機能（Web APIメソッド・プロパティ）
-  
- document.getElementById()   日常のたとえ: 巨大なマンションから 「部屋番号で住人を一本釣りする」解説: 画面の中にある無数のHTML要素の中から、指定した id="about-con" などの名前（ID）を持っている要素を1つだけピンポイントで探し出して連れてくる命令です。
- 
- getBoundingClientRect() （ビー・アール・シー）日常のたとえ: 建築士の 「レーザー距離計（測定器）」解説: 探し出してきたHTML要素が、「今、画面の最上部から数えて何ピクセル下に位置しているか」という正確な現在地（座標情報）をリアルタイムに測って教えてくれる超高精度なメソッドです。
-  
- window.scrollY   日常のたとえ: マラソンの 「これまでに走った（スクロールした）累計距離」解説: ユーザーがページを上から下へどれだけスクロールしたか、その「現在のスクロール量（ピクセル）」を表すプロパティです。
- 
- window.scrollTo()  日常のたとえ: 指定の場所へワープさせる 「自動操縦ボタン」解説: ブラウザの画面を指定した位置まで自動で動かす命令です。オプションに { behavior: 'smooth' } を指定することで、一瞬でワープするのではなく、カメラがスーッと滑らかに移動する（スムーズスクロール）ようになります。 
-  
- import.meta.client  日常のたとえ: 「ここはブラウザ（パソコンの画面）ですか？」という確認の合図解説: Nuxt 3は、画面を表示する前に「サーバー側（裏側）」で一度HTMLを組み立てます。しかし、サーバー側には window や document（画面）が存在しないため、直接スクロールを実行しようとすると画面が真っ白にクラッシュしてしまいます。
- if(import.meta.client) と書くことで、「サーバー側での処理のときはスルーして、ユーザーのブラウザ画面に表示されたときだけ安全にスクロールを実行してね」という強力な安全装置（防壁）になります。
-  
- setTimeout()  日常のたとえ: 「ちょっと100ミリ秒（0.1秒）だけお茶を飲んで待つ」解説: ページが切り替わった直後は、まだ文字や画像の読み込みが完全に終わっておらず、スクロール位置がズレてしまうことがあります。
- setTimeout(() => { ... }, 100) と書くことで、ほんの一瞬だけ実行を遅らせ、ブラウザが幅や高さを完全に計算し終えた「一番綺麗なタイミング」でスクロールを走らせる、実務でも必須のズレ防止テクニックです。
-  -->

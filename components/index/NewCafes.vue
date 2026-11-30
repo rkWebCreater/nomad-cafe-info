@@ -1,13 +1,12 @@
 <script setup lang="ts">
-import type { CafeType } from '@/schemas/cafe'
+import type { CafeType, FeatureKey } from '@/schemas/cafe'
+import { TAG_MAP } from '~/constants/tags'
 
-// 表示したいおすすめカフェの合計枠数（メイン1件 ＋ サブ2件 ＝ 計3件）
 const DISPLAY_COUNT = 3
 
 const { allCafes } = useCafe()
 const dailyCafes = ref<CafeType[]>([])
 
-// 今日の日付（例: 20261128）をシード値として生成
 const getTodaySeed = (): number => {
   const now = new Date()
   return (
@@ -17,7 +16,6 @@ const getTodaySeed = (): number => {
   )
 }
 
-// シード値から毎回同じ並びの乱数を生み出す関数（Mulberry32）
 const createSeededRandom = (seed: number) => {
   let state = seed >>> 0
   return () => {
@@ -28,7 +26,6 @@ const createSeededRandom = (seed: number) => {
   }
 }
 
-// 日付シードを使って全カフェからランダムに指定件数を抽出する
 const pickDailyRandomCafes = (
   cafes: CafeType[],
   count: number,
@@ -37,7 +34,6 @@ const pickDailyRandomCafes = (
   const shuffled = [...cafes]
   const random = createSeededRandom(seed)
 
-  // Fisher-Yates シャッフル（元の配列を壊さずにランダム並び替え）
   for (let i = shuffled.length - 1; i > 0; i--) {
     const j = Math.floor(random() * (i + 1))
     const temp = shuffled[i]
@@ -48,7 +44,14 @@ const pickDailyRandomCafes = (
   return shuffled.slice(0, count)
 }
 
-// 静的プリレンダリングや時差によるズレを防ぐため、ブラウザ表示時に今日のおすすめを選出
+const getHighlightFeatures = (cafe: CafeType): string[] => {
+  const keys = Object.keys(cafe.features || {}) as FeatureKey[]
+  return keys
+    .filter((key) => cafe.features?.[key]?.available)
+    .map((key) => TAG_MAP[key] || key)
+    .slice(0, 3)
+}
+
 onMounted(() => {
   dailyCafes.value = pickDailyRandomCafes(
     allCafes.value,
@@ -57,7 +60,6 @@ onMounted(() => {
   )
 })
 
-// 先頭1件を左側のメイン、2〜3件目を右側のサブに割り当て
 const featuredCafe = computed(() => dailyCafes.value[0])
 const subCafes = computed(() => dailyCafes.value.slice(1, DISPLAY_COUNT))
 </script>
@@ -65,10 +67,16 @@ const subCafes = computed(() => dailyCafes.value.slice(1, DISPLAY_COUNT))
 <template>
   <section class="new-cafes-section">
     <div class="section-container">
-      <h2 class="section-title" id="new-reco-cafe">今日のおすすめカフェ</h2>
+      <div class="section-header">
+        <p class="section-eyebrow" lang="en">TODAY'S PICK</p>
+        <h2 id="new-reco-cafe" class="section-title">今日のおすすめカフェ</h2>
+        <p class="section-desc">
+          運営チームが厳選したパートナー店舗から、今日の作業にぴったりの3店舗をピックアップ
+        </p>
+      </div>
 
       <div v-if="featuredCafe" class="cafe-grid">
-        <!-- 左側：メインカード（縦長に空間を見せる） -->
+        <!-- 左側：メインカード -->
         <NuxtLink
           :to="`/cafes/${featuredCafe.id}`"
           class="cafe-card main-card"
@@ -80,17 +88,29 @@ const subCafes = computed(() => dailyCafes.value.slice(1, DISPLAY_COUNT))
             loading="lazy"
           />
           <div class="card-overlay">
-            <span class="area-badge">{{ featuredCafe.areaNameJa }}</span>
+            <div class="badge-row">
+              <span class="area-badge">{{ featuredCafe.areaNameJa }}</span>
+              <span class="pick-badge">PARTNER PICK</span>
+            </div>
             <h3 class="cafe-name">{{ featuredCafe.name }}</h3>
             <p class="cafe-desc">
               <span v-if="featuredCafe.businessHours">🕒 {{ featuredCafe.businessHours }}</span>
               <span v-if="featuredCafe.businessHours && featuredCafe.address"> ／ </span>
               <span v-if="featuredCafe.address">📍 {{ featuredCafe.address }}</span>
             </p>
+            <div v-if="getHighlightFeatures(featuredCafe).length" class="card-features">
+              <span
+                v-for="feat in getHighlightFeatures(featuredCafe)"
+                :key="feat"
+                class="card-feature-chip"
+              >
+                {{ feat }}
+              </span>
+            </div>
           </div>
         </NuxtLink>
 
-        <!-- 右側：サブカード群（文字量を抑えて写真の印象をキープ） -->
+        <!-- 右側：サブカード群 -->
         <div class="sub-cards-group">
           <NuxtLink
             v-for="cafe in subCafes"
@@ -112,6 +132,15 @@ const subCafes = computed(() => dailyCafes.value.slice(1, DISPLAY_COUNT))
                 <span v-if="cafe.businessHours && cafe.address"> ／ </span>
                 <span v-if="cafe.address">📍 {{ cafe.address }}</span>
               </p>
+              <div v-if="getHighlightFeatures(cafe).length" class="card-features">
+                <span
+                  v-for="feat in getHighlightFeatures(cafe)"
+                  :key="feat"
+                  class="card-feature-chip"
+                >
+                  {{ feat }}
+                </span>
+              </div>
             </div>
           </NuxtLink>
         </div>
@@ -121,240 +150,216 @@ const subCafes = computed(() => dailyCafes.value.slice(1, DISPLAY_COUNT))
 </template>
 
 <style scoped>
-/* 共通設定 */
 .new-cafes-section {
-  padding:20px;
-
-  @media (min-width:769px){
-    padding: 60px 20px;
-  }
-
-  & .section-container {
-    max-width: 1100px;
-    margin: 0 auto;
-
-    & .section-title {
-      text-align: center;
-      font-size: 18px;
-      color: #785842;
-      margin-bottom: 32px;
-      font-weight: 500;
-      letter-spacing: 0.05em;
-
-      @media (min-width:769px){
-        font-size:25px;
-      }
-    }
-
-    /* グリッドレイアウト構造 */
-    .cafe-grid {
-      display: flex;
-      flex-direction: column;
-      gap: 20px;
-
-      /* レスポンシブ（PC表示）も中にネスト */
-      @media (min-width: 769px) {
-        display: grid;
-        grid-template-columns: 1fr 1fr;
-        gap: 24px;
-      }
-
-      .sub-cards-group {
-        display: flex;
-        flex-direction: column;
-        gap: 20px;
-      }
-    }
-  }
+  padding: 20px 16px 64px;
 }
 
-/* カード共通スタイル */
+.section-container {
+  max-width: 1100px;
+  margin: 0 auto;
+}
+
+.section-header {
+  text-align: center;
+  margin-bottom: 28px;
+}
+
+.section-eyebrow {
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  color: #9e6b2b;
+  margin: 0 0 6px;
+}
+
+.section-title {
+  font-size: 1.45rem;
+  color: var(--color-text);
+  margin: 0 0 8px;
+}
+
+.section-desc {
+  font-size: 0.82rem;
+  color: var(--color-muted);
+  margin: 0;
+  line-height: 1.6;
+}
+
+.cafe-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.sub-cards-group {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
 .cafe-card {
   position: relative;
   display: block;
-  border-radius: 16px;
+  border-radius: 18px;
   overflow: hidden;
   text-decoration: none;
-  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+  box-shadow: 0 8px 24px rgba(62, 43, 36, 0.1);
   transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
 
-  /* ホバー処理と画像拡大のアニメーション */
-  &:hover {
-    transform: translateY(-4px);
-    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.12);
+.cafe-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 14px 32px rgba(62, 43, 36, 0.18);
+}
 
-    .card-image {
-      transform: scale(1.03);
-    }
+.cafe-card:hover .card-image {
+  transform: scale(1.04);
+}
+
+.card-image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform 0.5s ease;
+}
+
+.card-overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    0deg,
+    rgba(35, 20, 11, 0.9) 0%,
+    rgba(66, 39, 20, 0.35) 52%,
+    rgba(255, 241, 229, 0.08) 100%
+  );
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding: 20px;
+  color: #ffffff;
+}
+
+.badge-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.area-badge {
+  display: inline-block;
+  align-self: flex-start;
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: #fffdf5;
+  background: rgba(45, 31, 24, 0.72);
+  -webkit-backdrop-filter: blur(4px);
+  backdrop-filter: blur(4px);
+  padding: 3px 11px;
+  border-radius: 999px;
+  margin-bottom: 8px;
+  letter-spacing: 0.05em;
+}
+
+.badge-row .area-badge {
+  margin-bottom: 0;
+}
+
+.pick-badge {
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  color: #2b1d17;
+  background: var(--color-accent);
+  padding: 3px 9px;
+  border-radius: 999px;
+}
+
+.cafe-name {
+  font-size: 1.25rem;
+  font-weight: 700;
+  margin: 0 0 6px;
+  line-height: 1.3;
+  color: #fffaf2;
+}
+
+.cafe-desc {
+  font-size: 0.8rem;
+  color: rgba(245, 239, 229, 0.88);
+  line-height: 1.5;
+  margin: 0;
+  display: -webkit-box;
+  line-clamp: 2;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.card-features {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 10px;
+}
+
+.card-feature-chip {
+  font-size: 0.7rem;
+  font-weight: 600;
+  color: #fffaf2;
+  background: rgba(255, 250, 242, 0.16);
+  border: 1px solid rgba(255, 250, 242, 0.28);
+  -webkit-backdrop-filter: blur(4px);
+  backdrop-filter: blur(4px);
+  padding: 2px 9px;
+  border-radius: 999px;
+}
+
+.cafe-card.main-card {
+  height: 360px;
+}
+
+.cafe-card.sub-card {
+  height: 225px;
+}
+
+.cafe-card.sub-card .cafe-name {
+  font-size: 1.1rem;
+}
+
+@media (min-width: 769px) {
+  .new-cafes-section {
+    padding: 32px 24px 80px;
   }
 
-  /* 背景画像 */
-  .card-image {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    display: block;
-    transition: transform 0.5s ease;
+  .section-header {
+    margin-bottom: 36px;
   }
 
-  /* オーバーレイ領域 */
-  .card-overlay {
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(0deg, rgba(81, 43, 11, 0.859) 0, rgba(149, 114, 80, 0.149) 50%, rgba(255, 241, 229, 0.18));
-    display: flex;
-    flex-direction: column;
-    justify-content: flex-end;
-    padding: 20px;
-    color: #ffffff;
-
-    .area-badge {
-      display: inline-block;
-      align-self: flex-start;
-      font-size: 0.75rem;
-      color: #fffdf5;
-      background: #6e38104d;
-      backdrop-filter: blur(4px);
-      padding: 3px 10px;
-      border-radius: 20px;
-      margin-bottom: 8px;
-      letter-spacing: 0.05em;
-    }
-
-    .cafe-name {
-      font-size: 1.25rem;
-      font-weight: 600;
-      margin-bottom: 6px;
-      line-height: 1.3;
-    }
-
-    .cafe-desc {
-      font-size: 0.825rem;
-      color: #e2e8f0;
-      line-height: 1.5;
-      display: -webkit-box;
-      line-clamp: 2;
-      -webkit-box-orient: vertical;
-      overflow: hidden;
-    }
+  .section-title {
+    font-size: 1.75rem;
   }
 
-  /* メインカード（左側）の個別スタイル */
-  &.main-card {
-    height: 380px;
-
-    @media (min-width: 769px) {
-      height: 460px;
-    }
+  .section-desc {
+    font-size: 0.9rem;
   }
 
-  /* サブカード（右側）の個別スタイル */
-  &.sub-card {
-    height: 220px;
+  .cafe-grid {
+    display: grid;
+    grid-template-columns: 1.05fr 0.95fr;
+    gap: 24px;
+  }
 
-    @media (min-width: 769px) {
-      height: 218px;
-    }
+  .sub-cards-group {
+    gap: 22px;
+  }
 
-    /* 右側のカードだけタイトルを少し小さく */
-    .cafe-name {
-      font-size: 1.1rem;
-    }
+  .cafe-card.main-card {
+    height: 472px;
+  }
+
+  .cafe-card.sub-card {
+    height: 225px;
   }
 }
-/*全部ネストしない3つの理由
-1. 詳細度（Specificity）が上がりすぎて設計が崩れやすくなる
-CSSを深くネストしすぎると、ブラウザが解析する時の優先度（詳細度）が非常に強くなってしまいます。
-
-全部ネストした場合のコンパイル結果:
-
-.new-cafes-section .section-container .cafe-grid .cafe-card .card-overlay .cafe-name
-
-（階層が深すぎて、後からスタイルを少し上書きしたい時に効かなくなりがちです）
-
-適度に分けた場合:
-
-.cafe-card .card-overlay .cafe-name
-
-（シンプルで後からの変更や管理がしやすい）
-
-2. Vueの <style scoped> がすでにスタイルを保護してくれている
-Vue/Nuxt の <style scoped> 機能は、ビルド時に自動でランダムな固有ID（data-v-xxxxxx）を付与してくれます。
-
-そのため、他コンポーネントの .cafe-card にスタイルが漏れて汚染される心配が最初からありません。親の .new-cafes-section で囲わなくても安全性が保たれています。
-
-3. コンポーネント（BEM思考）としての読みやすさ
-CSS設計の考え方（BEMなど）では、「大きな枠組み（レイアウト）」 と 「カードなどの独立したパーツ（コンポーネント）」 を分けて記述する方が、コードの構造が一目で分かって保守性が高くなります。
-
-レイアウト関係（全体の余白や並び）: .new-cafes-section 〜 .cafe-grid
-
-パーツ単体の見た目（カードのデザイン）: .cafe-card */
 </style>
-
-<!--
-Nuxt 3 × カフェサイト設計・実装ガイド（完全版）
-
-1. UI/UX & デザイン（カラー・レイアウト）
-空間を感じさせるアスペクト比 : 落ち着いたカフェやWebサイトのトーン（ゆったり・ナチュラル・上品）には、縦長で店舗の雰囲気や天井の照明がしっかり見えるカードデザインが相性抜群。
-サイトのトンマナに合わせたブラウン系オーバーレイ : 黒のグラデーションではなく、サイトのテーマカラーに合わせた深みのある茶色〜暖色系グラデーションにすることで、カフェの温もりや木目の世界観を一気に引き立てる。
-
-background: linear-gradient(to top, rgb(81 43 11 / 61%) 0%, rgb(149 114 80 / 15%) 50%, #fff1e52e 100%);
-
-下部 (61%): 深いダークブラウンで白文字の可読性をしっかり確保。
-中間 (15%): ミディアムブラウンで写真となじませる。
-最上部: ほんのりミルク感のあるウォームホワイトで写真全体に温かいフィルター効果。
-
-テキスト量と視認性 : カード上に文字を載せる際、説明文は -webkit-line-clamp: 2 を使って2行程度に抑え、... で自動省略するのが実務の定番。
-
-
-2. 実務でのデータ取得基準 & 柔軟なロジック設計
-データ取得の主な手段
-Headless CMS（microCMS, Contentful等）: クライアントが管理画面から追加・編集（受託開発で最も主流）。
-DB / API（Supabase, Firebase等）: ユーザー投稿や評価機能を持つサービス。
-Nuxt Content: 静的なMarkdown/JSONで管理。
-
-「手動優先 ＋ 高評価自動補完」のフォールバック設計
-「運用者が設定し忘れた」「おすすめ店舗が1件しかない」という事態でも、画面崩れを起こさない安全設計（フォールバック）が重要。
-
-処理フロー:
-
-CMS等の手動おすすめ指定（isFeatured: true）を取得。
-
-指定枠（例: 3件）に満たない場合、手動選出済みの店舗IDを Set に記録。
-
-未選出の店舗から 「評価（rating）が高い順」 に不足分を抽出。
-
-スプレッド構文（...）で結合し、枠数を確実に埋める。
-
-3. JavaScript 重要構文 & テクニック
-① 位置指定 [0] vs 条件検索 find()
-cafes.value[0]: 配列の先頭（最新）をピンポイントで取得（高速）。
-
-cafes.value.find(cafe => cafe.id === 1): 特定のIDや条件に一致する1件を取得。
-
-② Set（重複を許さない集合）
-特徴: 同じ値を保持しない特殊なオブジェクト。
-
-用途: new Set(array) で重複なしリストを作り、featuredIds.has(id) で高速に重複チェック。
-
-③ スプレッド構文 ...
-特徴: 配列のカギかっこを外して中身を展開・合体させる。
-
-用途: [...featured, ...fallback] で2つの配列を綺麗に1つのフラットな配列にまとめる。
-
-4. Nuxt 3 開発フロー & コンポーネント構造
-反映手順
-components/NewCafes.vue にコンポーネントを作成（Nuxt 3 は自動インポートされる）。
-
-pages/index.vue に <NewCafes/> タグを配置。
-
-npm run dev でローカル確認。
-
-Git Push（Vercel等の自動ビルド）または npm run generate（FTPアップロード）。
-
-5. CSSネイティブネスト & 設計手法（BEM思考）
-Modern CSS のネスト機能
-Nuxt 3（Vite環境）では、Sass等を入れなくても通常の <style scoped> 内でネイティブのネスト（入れ子）記述が可能。
-
-保守性を高める「分割ネスト」ルール
-ネストを全部繋げすぎるとCSSの詳細度（優先順位）が上がりすぎて、後からの修正が困難になる。「レイアウト」 と 「パーツ」 に分けて、ネストの深さは 2〜3階層まで に留めるのがプロの現場のベストプラクティス。 -->

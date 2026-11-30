@@ -42,17 +42,18 @@ const toggleAccordion = () => {
       type="button"
       class="accordion-header" 
       :class="{ 'is-pc': isPc }"
-      :aria-expanded="isOpen"
+      :aria-expanded="isPc ? undefined : isOpen"
+      :aria-controls="isPc ? undefined : 'sns-links-panel'"
       @click="toggleAccordion"
     >
       <span>私たちのSNS</span>
       <!-- スマホのときだけ矢印アイコンなどを出す -->
-      <span v-if="!isPc" class="arrow" :class="{ 'open': isOpen }">▼</span>
+      <span v-if="!isPc" class="arrow" :class="{ 'open': isOpen }" aria-hidden="true">▼</span>
     </button>
 
     <!-- リンクを格納するコンテンツ部分 -->
     <!-- PC (isPc = true) または スマホで開いているとき (isOpen = true) に表示 -->
-    <div v-show="isPc || isOpen" class="sns-content">
+    <div id="sns-links-panel" v-show="isPc || isOpen" class="sns-content">
       <!-- ① まずv-forでループを回す（画面には何も出力されない） -->
     <template v-for="(url, key) in sns" :key="key">
   
@@ -62,11 +63,13 @@ const toggleAccordion = () => {
       :href="url" 
       target="_blank" 
       rel="noopener noreferrer" 
+      :aria-label="`${key}を新しいタブで開く`"
       :class="['sns-link', key.toLowerCase()]"
      >
       <img 
           :src="`/images/icon/${key.toLowerCase()}.webp`" 
-          :alt="key" 
+          alt="" 
+          aria-hidden="true"
           class="sns-icon"
       />
      </a>

@@ -47,67 +47,89 @@ const emit = defineEmits<{
         </button>
       </nav>
 
-      <!-- Brand Mark: M x D -->
-      <h1 class="brand-lockup">
-        <span class="visually-hidden">M × D Marketing &amp; Design</span>
-        <span class="brand-m-block" aria-hidden="true">
-          <svg
-            class="brand-m-svg"
-            viewBox="0 0 108 104"
-            fill="none"
-          >
-            <path
-              d="M0 0H108V18L36 52L108 86V104H0V86H68L0 52L68 18H0V0Z"
-              fill="#0a0a0a"
-            />
-          </svg>
-          <span class="brand-m-label" lang="en">marketing</span>
-        </span>
-
-        <span class="brand-xd-row" aria-hidden="true">
-          <span class="brand-x">×</span>
-          <span class="brand-d-block">
+      <div class="hero-stage">
+        <!-- Brand Mark: M x D -->
+        <h1 class="brand-lockup">
+          <span class="visually-hidden">M × D Marketing &amp; Design</span>
+          <span class="brand-m-block" aria-hidden="true">
             <svg
-              class="brand-d-svg"
-              viewBox="0 0 120 132"
+              class="brand-m-svg"
+              viewBox="0 0 108 104"
               fill="none"
             >
-              <defs>
-                <linearGradient
-                  id="company-d-gradient"
-                  x1="12"
-                  y1="122"
-                  x2="108"
-                  y2="14"
-                  gradientUnits="userSpaceOnUse"
-                >
-                  <stop offset="0%" stop-color="#f7a631" />
-                  <stop offset="48%" stop-color="#e83b7a" />
-                  <stop offset="100%" stop-color="#6b3fd6" />
-                </linearGradient>
-              </defs>
               <path
-                d="M14 14H56C88 14 106 34 106 66C106 98 88 118 56 118H14V14ZM34 32V100H55C76 100 86 88 86 66C86 44 76 32 55 32H34Z"
-                fill="url(#company-d-gradient)"
+                d="M0 0H108V18L36 52L108 86V104H0V86H68L0 52L68 18H0V0Z"
+                fill="#0a0a0a"
               />
             </svg>
-            <span class="brand-d-label" lang="en">design</span>
+            <span class="brand-m-label" lang="en">marketing</span>
           </span>
-        </span>
-      </h1>
 
-      <p class="hero-catchcopy" :lang="htmlLang">
-        <span
-          v-for="(line, idx) in heroCatch"
-          :key="idx"
-          class="hero-catch-line"
-          :class="{ 'is-lead': line.isLead }"
-        >
-          <span v-if="line.before" class="hero-catch-small">{{ line.before }}</span>
-          <strong v-if="line.big" class="hero-catch-big">{{ line.big }}</strong>
-          <span v-if="line.after" class="hero-catch-small">{{ line.after }}</span>
-        </span>
-      </p>
+          <span class="brand-xd-row" aria-hidden="true">
+            <span class="brand-x">×</span>
+            <span class="brand-d-block">
+              <svg
+                class="brand-d-svg"
+                viewBox="0 0 120 132"
+                fill="none"
+              >
+                <defs>
+                  <linearGradient
+                    id="company-d-gradient"
+                    x1="12"
+                    y1="122"
+                    x2="108"
+                    y2="14"
+                    gradientUnits="userSpaceOnUse"
+                  >
+                    <stop offset="0%" stop-color="#f7a631" />
+                    <stop offset="48%" stop-color="#e83b7a" />
+                    <stop offset="100%" stop-color="#6b3fd6" />
+                  </linearGradient>
+                </defs>
+                <path
+                  d="M14 14H56C88 14 106 34 106 66C106 98 88 118 56 118H14V14ZM34 32V100H55C76 100 86 88 86 66C86 44 76 32 55 32H34Z"
+                  fill="url(#company-d-gradient)"
+                />
+              </svg>
+              <span class="brand-d-label" lang="en">design</span>
+            </span>
+          </span>
+        </h1>
+
+        <!-- Editorial Catchcopy Block: 次なる一手を先に打て -->
+        <div class="hero-catch-panel" :lang="htmlLang">
+          <div class="catch-kicker" aria-hidden="true">
+            <span class="kicker-bar"></span>
+            <span class="kicker-text" lang="en">STRATEGY × CREATIVE</span>
+            <svg class="kicker-arrow" viewBox="0 0 20 20" fill="none">
+              <path
+                d="M5 15L15 5M15 5H7.5M15 5V12.5"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+            </svg>
+          </div>
+
+          <p class="hero-catchcopy" :lang="htmlLang">
+            <span
+              v-for="(line, idx) in heroCatch"
+              :key="idx"
+              class="hero-catch-line"
+              :class="{ 'is-lead': line.isLead }"
+              :style="{ '--line-index': idx }"
+            >
+              <span v-if="line.before" class="hero-catch-small">{{ line.before }}</span>
+              <strong v-if="line.big" class="hero-catch-big">{{ line.big }}</strong>
+              <span v-if="line.after" class="hero-catch-after">{{ line.after }}</span>
+            </span>
+          </p>
+
+          <p class="catch-subline" lang="en">NEXT MOVE FIRST</p>
+        </div>
+      </div>
     </div>
   </header>
 </template>
@@ -115,7 +137,7 @@ const emit = defineEmits<{
 <style scoped>
 .hero {
   position: relative;
-  padding: 20px;
+  padding: 20px 20px 52px;
   overflow: hidden;
   background-color: var(--bg-base);
 }
@@ -148,36 +170,19 @@ const emit = defineEmits<{
   pointer-events: none;
 }
 
+/* スマホでは背景のM×Dロゴと重なって煩雑にならないよう漢字ウォーターマークはPCのみ表示 */
 .hero-watermark {
-  position: absolute;
-  top: 8px;
-  right: -6px;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  line-height: 1.05;
-  font-weight: 900;
-  color: rgba(0, 0, 0, 0.055);
-  pointer-events: none;
-  user-select: none;
-}
-
-.hero-watermark .wm-top {
-  font-size: clamp(72px, 24vw, 108px);
-  letter-spacing: 0.04em;
-}
-
-.hero-watermark .wm-bottom {
-  font-size: clamp(110px, 36vw, 160px);
-  margin-top: 24px;
+  display: none;
 }
 
 .hero-cross-watermark {
   position: absolute;
-  left: -24px;
-  top: 140px;
-  width: clamp(140px, 42vw, 184px);
-  height: clamp(140px, 42vw, 184px);
+  left: -28px;
+  bottom: -18px;
+  top: auto;
+  width: clamp(130px, 38vw, 172px);
+  height: clamp(130px, 38vw, 172px);
+  opacity: 0.72;
   pointer-events: none;
   user-select: none;
 }
@@ -237,7 +242,24 @@ const emit = defineEmits<{
   color: #ffffff;
 }
 
+.hero-stage {
+  position: relative;
+  min-height: clamp(250px, 68vw, 310px);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding-top: 46px;
+}
+
+/* スマホ表示：M×Dロゴは背景レイヤーに透かして重ね、キャッチコピーを前面の主役にする */
 .brand-lockup {
+  position: absolute;
+  top: 38px;
+  right: -6px;
+  z-index: 0;
+  opacity: 0.14;
+  pointer-events: none;
+  user-select: none;
   font-family: inherit;
   font-weight: 700;
   letter-spacing: 0.06em;
@@ -251,8 +273,8 @@ const emit = defineEmits<{
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  width: clamp(124px, 36vw, 160px);
-  margin-left: -20px;
+  width: clamp(148px, 44vw, 200px);
+  margin-left: 0;
   container-type: inline-size;
 }
 
@@ -314,49 +336,145 @@ const emit = defineEmits<{
   color: #111111;
 }
 
+/* ---------------------------------------------------------
+   Editorial Catchcopy Panel: 次なる一手を先に打て（前面の主役）
+   --------------------------------------------------------- */
+.hero-catch-panel {
+  position: relative;
+  z-index: 2;
+  padding: 8px 0 8px 18px;
+  border-left: 3px solid transparent;
+  border-image: linear-gradient(180deg, #f7a631 0%, #e83b7a 52%, #6b3fd6 100%) 1;
+}
+
+.catch-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.kicker-bar {
+  width: 22px;
+  height: 2px;
+  border-radius: 999px;
+  background: var(--brand-gradient);
+}
+
+.kicker-text {
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.2em;
+  color: #52525b;
+}
+
+.kicker-arrow {
+  width: 15px;
+  height: 15px;
+  color: var(--brand-accent);
+}
+
 .hero-catchcopy {
-  position: absolute;
-  top: clamp(104px, 28vw, 134px);
-  right: clamp(8px, 4vw, 24px);
   margin: 0;
   display: flex;
   flex-direction: column;
-  align-items: flex-end;
-  gap: clamp(4px, 1.4vw, 8px);
-  font-family: 'Yu Mincho', 'Hiragino Mincho ProN', 'Noto Serif JP', serif;
-  color: #1a1a1a;
-  line-height: 1.15;
-}
-
-.hero-catchcopy:lang(ja) {
-  font-family: inherit;
+  align-items: flex-start;
+  gap: 6px;
+  color: #111116;
+  line-height: 1.12;
 }
 
 .hero-catch-line {
   display: inline-flex;
   align-items: baseline;
+  gap: 0.08em;
   white-space: nowrap;
 }
 
-.hero-catch-line:first-child {
-  padding-right: clamp(10px, 3vw, 20px);
+.hero-catch-small {
+  font-size: clamp(18px, 5vw, 24px);
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  color: #464650;
+}
+
+.hero-catch-after {
+  font-size: clamp(20px, 5.6vw, 28px);
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  color: #111116;
 }
 
 .hero-catch-big {
-  font-size: clamp(20px, 5.6vw, 26px);
-  font-weight: 500;
-  letter-spacing: 0.06em;
+  position: relative;
+  font-size: clamp(32px, 9.2vw, 44px);
+  font-weight: 900;
+  letter-spacing: 0.05em;
+  color: #0d0d12;
+  padding-bottom: 2px;
+}
+
+/* 1行目の「一手」にブランドグラデーションのシャープな下線 */
+.hero-catch-line:not(.is-lead) .hero-catch-big::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--brand-gradient);
+  opacity: 0.85;
+}
+
+/* 2行目（is-lead）の「先 / FIRST」に主役のブランドグラデーション */
+.hero-catch-line.is-lead {
+  margin-top: 2px;
+  padding-left: clamp(16px, 6vw, 36px);
 }
 
 .hero-catch-line.is-lead .hero-catch-big {
-  font-size: clamp(30px, 8.2vw, 38px);
-  font-weight: 500;
+  font-size: clamp(46px, 13.5vw, 64px);
+  line-height: 1.02;
+  background: linear-gradient(125deg, #f7a631 0%, #e83b7a 52%, #6b3fd6 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 6px 14px rgba(232, 59, 122, 0.16));
 }
 
-.hero-catch-small {
-  font-size: clamp(13px, 3.6vw, 17px);
-  font-weight: 400;
-  letter-spacing: 0.06em;
+.hero-catch-line.is-lead .hero-catch-after {
+  font-size: clamp(24px, 7vw, 34px);
+}
+
+.hero-catchcopy:lang(en) .hero-catch-line.is-lead {
+  padding-left: 0;
+}
+
+.catch-subline {
+  margin: 14px 0 0;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  color: #71717a;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .hero-catch-line {
+    animation: catchLineIn 0.65s cubic-bezier(0.22, 1, 0.36, 1) both;
+    animation-delay: calc(var(--line-index, 0) * 120ms + 80ms);
+  }
+}
+
+@keyframes catchLineIn {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 /* ---------------------------------------------------------
@@ -364,7 +482,7 @@ const emit = defineEmits<{
    --------------------------------------------------------- */
 @media (min-width: 769px) {
   .hero {
-    padding: 20px;
+    padding: 24px 32px 64px;
   }
 
   .hero-inner {
@@ -377,12 +495,22 @@ const emit = defineEmits<{
   }
 
   .hero-watermark {
+    position: absolute;
     top: 0;
     right: -12px;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    line-height: 1.05;
+    font-weight: 900;
+    color: rgba(0, 0, 0, 0.045);
+    pointer-events: none;
+    user-select: none;
   }
 
   .hero-watermark .wm-top {
     font-size: clamp(140px, 17vw, 240px);
+    letter-spacing: 0.04em;
   }
 
   .hero-watermark .wm-bottom {
@@ -391,10 +519,10 @@ const emit = defineEmits<{
   }
 
   .hero-cross-watermark {
-    left: -24px;
-    top: clamp(210px, 24vw, 340px);
+    left: -100px;
     width: clamp(220px, 25vw, 360px);
     height: clamp(220px, 25vw, 360px);
+    opacity: 1;
   }
 
   .hero-cross-fallback {
@@ -402,7 +530,7 @@ const emit = defineEmits<{
   }
 
   .lang-switcher {
-    top: 20px;
+    top: 16px;
     right: 0;
     padding: 4px;
     gap: 4px;
@@ -415,64 +543,100 @@ const emit = defineEmits<{
     font-size: 12px;
   }
 
+  .hero-stage {
+    min-height: 0;
+    padding-top: 0;
+    display: grid;
+    grid-template-columns: auto 1fr;
+    align-items: center;
+    gap: clamp(32px, 5vw, 88px);
+  }
+
+  .brand-lockup {
+    position: static;
+    z-index: auto;
+    opacity: 1;
+    pointer-events: auto;
+    user-select: auto;
+  }
+
   .brand-m-block {
-    width: clamp(220px, 24vw, 330px);
+    width: clamp(210px, 23vw, 320px);
     margin-left: -20px;
   }
 
   .brand-xd-row {
-    gap: clamp(24px, 4vw, 56px);
-    margin-top: clamp(16px, 2vw, 28px);
-    margin-left: clamp(20px, 3.2vw, 52px);
+    gap: clamp(24px, 3.8vw, 52px);
+    margin-top: clamp(16px, 2vw, 26px);
+    margin-left: clamp(20px, 3vw, 48px);
   }
 
   .brand-x {
-    font-size: clamp(60px, 7vw, 96px);
+    font-size: clamp(58px, 6.8vw, 92px);
     margin-top: 0;
   }
 
   .brand-d-block {
-    width: clamp(180px, 20vw, 280px);
+    width: clamp(175px, 19vw, 270px);
   }
 
   .brand-d-label {
-    font-size: clamp(24px, 2.6vw, 36px);
+    font-size: clamp(23px, 2.5vw, 35px);
+  }
+
+  .hero-catch-panel {
+    justify-self: start;
+    padding: 12px 0 12px clamp(24px, 3vw, 40px);
+    margin-top: clamp(44px, 5vw, 72px);
+  }
+
+  .catch-kicker {
+    margin-bottom: 18px;
+  }
+
+  .kicker-bar {
+    width: 30px;
+  }
+
+  .kicker-text {
+    font-size: 12px;
   }
 
   .hero-catchcopy {
-    top: clamp(144px, 16vw, 224px);
-    left: clamp(46%, 47vw, 49%);
-    right: auto;
-    align-items: flex-start;
-    gap: clamp(8px, 1vw, 14px);
-  }
-
-  .hero-catch-line:first-child {
-    padding-right: 0;
-  }
-
-  .hero-catch-line.is-lead {
-    padding-left: clamp(56px, 8.5vw, 128px);
-  }
-
-  .hero-catchcopy:lang(en) {
-    top: clamp(112px, 12.5vw, 176px);
-  }
-
-  .hero-catchcopy:lang(en) .hero-catch-line.is-lead {
-    padding-left: 0;
-  }
-
-  .hero-catch-big {
-    font-size: clamp(34px, 3.8vw, 54px);
-  }
-
-  .hero-catch-line.is-lead .hero-catch-big {
-    font-size: clamp(52px, 5.8vw, 84px);
+    gap: clamp(10px, 1.2vw, 18px);
   }
 
   .hero-catch-small {
-    font-size: clamp(24px, 2.7vw, 38px);
+    font-size: clamp(24px, 2.5vw, 36px);
+  }
+
+  .hero-catch-after {
+    font-size: clamp(28px, 3vw, 42px);
+  }
+
+  .hero-catch-big {
+    font-size: clamp(44px, 4.6vw, 68px);
+  }
+
+  .hero-catch-line:not(.is-lead) .hero-catch-big::after {
+    height: 5px;
+  }
+
+  .hero-catch-line.is-lead {
+    padding-left: clamp(48px, 6vw, 96px);
+  }
+
+  .hero-catch-line.is-lead .hero-catch-big {
+    font-size: clamp(66px, 7vw, 104px);
+  }
+
+  .hero-catch-line.is-lead .hero-catch-after {
+    font-size: clamp(32px, 3.4vw, 50px);
+  }
+
+  .catch-subline {
+    margin-top: 22px;
+    font-size: 11px;
   }
 }
 </style>

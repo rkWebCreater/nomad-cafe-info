@@ -1,177 +1,140 @@
 <script setup lang="ts">
-// 💡 Web Components ではなく、Vue専用のコンポーネントとモジュールをインポートします
 import { Swiper, SwiperSlide } from 'swiper/vue'
 import { Navigation, Pagination } from 'swiper/modules'
-import { type CafeType } from "@/schemas/cafe" 
+import { type CafeType } from '@/schemas/cafe'
 
-// 💡 Vue版Swiperに必要なCSSをここで確実に読み込みます
 import 'swiper/css'
 import 'swiper/css/navigation'
 import 'swiper/css/pagination'
 
-// ページ側からカフェデータの配列を受け取るプロップス
 const props = withDefaults(
   defineProps<{
     allCafes: CafeType[]
     stateKey?: string
   }>(),
   {
-    stateKey : 'default'
+    stateKey: 'default',
   }
-) 
-// useStateで、現在表示中のスライドのカフェIDをページ遷移後も保持する
-const savedCafeId = useState<string | null >(
-     `cafe-slider-${props.stateKey}`,
-     () => null
 )
-// 保存したカフェIDが一覧の何番目かを探し、Swiperの初期位置にする
-// IDが見つからない場合は先頭にする
-const initialSlide = computed(()=>{
+
+const savedCafeId = useState<string | null>(
+  `cafe-slider-${props.stateKey}`,
+  () => null
+)
+
+const initialSlide = computed(() => {
   const index = props.allCafes.findIndex(
-    cafe => String(cafe.id) === savedCafeId.value
+    (cafe) => String(cafe.id) === savedCafeId.value
   )
-  return index >= 0 ? index : 0 
+  return index >= 0 ? index : 0
 })
 
-// スライド変更時に、表示中のスライドに対応するカフェIDを保存する
-const saveSlide = (swiper : {realIndex : number}) => {
-const cafe = props.allCafes[swiper.realIndex]
-if (cafe)savedCafeId.value = String(cafe.id)
+const saveSlide = (swiper: { realIndex: number }) => {
+  const cafe = props.allCafes[swiper.realIndex]
+  if (cafe) savedCafeId.value = String(cafe.id)
 }
 
-// スライダーのモジュールを配列化（ページネーションと矢印ナビゲーション）
 const modules = [Navigation, Pagination]
 
-// 💡 ブレイクポイントの数値をVueのオブジェクトとして定義
 const swiperBreakpoints = {
   0: {
-    slidesPerView: 1.2,
+    slidesPerView: 1.18,
     centeredSlides: true,
-    spaceBetween: 15
+    spaceBetween: 14,
   },
-  450: {
+  480: {
     slidesPerView: 2,
     centeredSlides: false,
-    spaceBetween: 15
+    spaceBetween: 16,
   },
   769: {
     slidesPerView: 3,
     centeredSlides: false,
-    spaceBetween: 20
-  }
+    spaceBetween: 22,
+  },
 }
 </script>
 
 <template>
-  <div class="cafe-slider-wrapper ">
-    <!-- Swiperの読み込みやレスポンシブ設定はここ1箇所に集約 -->
+  <div class="cafe-slider-wrapper">
     <Swiper
-      :key="`${stateKey}-${allCafes.map(c => c.id).join('-')}`"
+      :key="`${stateKey}-${allCafes.map((c) => c.id).join('-')}`"
       :modules="modules"
       :breakpoints="swiperBreakpoints"
       :navigation="true"
-      :pagination="{ clickable: true }"
-      :initial-slide="initialSlide" 
+      :pagination="{ clickable: true, dynamicBullets: true, dynamicMainBullets: 3 }"
+      :initial-slide="initialSlide"
+      class="cafe-cards-slider"
       @slideChange="saveSlide"
-      class="cafe-cards-slider">
-
-      <!-- 💡 ループ処理とスライドタグをここにまとめる -->
-      <SwiperSlide v-for="cafe in allCafes" :key="cafe.id" class="overflow-hidden transition">
-        <!-- slot を使って、中身のデータ（1件分のカフェ）を外に送る -->
+    >
+      <SwiperSlide v-for="cafe in allCafes" :key="cafe.id" class="cafe-slide">
         <CafeCards :cafe="cafe" />
       </SwiperSlide>
-
     </Swiper>
-
   </div>
 </template>
 
 <style scoped>
-/* ==========================================
-   Swiper 全体ラッパーと下部余白
-========================================== */
 .cafe-slider-wrapper {
   position: relative;
   width: 100%;
 }
 
 .cafe-cards-slider {
-  width: 90%;
-  max-width: 1000px;
-  /* ページネーション用の下部スペースを確保（カードと重ならないように） */
-  padding-bottom: 40px ;
+  width: 94%;
+  max-width: 1080px;
+  padding: 6px 4px 44px;
 }
 
-/*デフォルト表示
-   - カード内容を隠さないよう小さめにし、左右端に寄せて配置
-   - カードのサムネイル画像付近（top: 36%）に配置して文字と被らない設計
-*/ 
-  .cafe-cards-slider {
-    padding-bottom: 38px;
-  }
+.cafe-cards-slider :deep(.swiper-button-prev),
+.cafe-cards-slider :deep(.swiper-button-next) {
+  width: 34px;
+  height: 34px;
+  color: var(--color-text);
+  background: rgba(255, 252, 247, 0.94);
+  border: 1.5px solid rgba(62, 43, 36, 0.22);
+  border-radius: 50%;
+  box-shadow: 0 6px 16px rgba(62, 43, 36, 0.14);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+  transition: transform 0.2s ease, background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+  z-index: 10;
+  top: 44%;
+}
 
-  .cafe-cards-slider :deep(.swiper-button-prev),
-  .cafe-cards-slider :deep(.swiper-button-next) {
-    width: 25px;
-    height: 25px;
-    color: var(--color-text);     /* サイトの濃いブラウン */
-    background: rgba(255, 255, 255, 0.5);
-    border: 5px solid rgba(55, 37, 20, 0.8);
-    border-radius: 50%;
-    box-shadow: 0 4px 12px #3e2b241f;
-    -webkit-backdrop-filter: blur(4px);
-    backdrop-filter: blur(5px);
-    transition: all 0.2s ease-in-out;
-    z-index: 10;
-    top: 50%; /* カード写真と情報の境目付近 */
-    transform:translateY(-50%);
-  }
+.cafe-cards-slider :deep(.swiper-button-prev)::after,
+.cafe-cards-slider :deep(.swiper-button-next)::after {
+  font-size: 13px;
+  font-weight: 700;
+}
 
-  .cafe-cards-slider :deep(.swiper-button-prev)::after,
-  .cafe-cards-slider :deep(.swiper-button-next)::after {
-    font-size: 12px ;
-  }
+.cafe-cards-slider :deep(.swiper-button-prev) {
+  left: 6px;
+}
 
-  .cafe-cards-slider :deep(.swiper-button-prev) {
-    left: 4px;
-  }
-  .cafe-cards-slider :deep(.swiper-button-next) {
-    right: 4px;
-  }
+.cafe-cards-slider :deep(.swiper-button-next) {
+  right: 6px;
+}
 
-/* ==========================================
-   2. ページネーション（Pagination）
-   - 位置を下部に配置（カードの直下）
-   - 色は設定のまま（アクティブ: --color-accent）
-========================================== */
 .cafe-cards-slider :deep(.swiper-pagination) {
-  bottom: 8px ;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  gap: 3px;
+  bottom: 8px;
 }
 
 .cafe-cards-slider :deep(.swiper-pagination-bullet) {
   width: 8px;
   height: 8px;
-  background: var(--color-muted, #76675d);
+  background: #8c7a6b;
   opacity: 0.35;
-  transition: all 0.3s ease;
-  margin: 0 3px ;
+  transition: width 0.25s ease, background-color 0.25s ease, opacity 0.25s ease;
 }
 
-/* アクティブなドット */
 .cafe-cards-slider :deep(.swiper-pagination-bullet-active) {
-  background: var(--color-accent) ;
+  background: #3e2b24;
   opacity: 1;
-  width: 20px;
-  border-radius: 4px;
+  width: 22px;
+  border-radius: 999px;
 }
 
-/* ==========================================
-   3. Swiper 内部要素（カードの高さ揃え）
-========================================== */
 .cafe-cards-slider :deep(.swiper-wrapper) {
   display: flex;
   flex-direction: row;
@@ -186,57 +149,38 @@ const swiperBreakpoints = {
 
 .cafe-cards-slider :deep(.card-link) {
   width: 100%;
-  max-width: 500px;
-  height:100%;
-  display: flex;
-  flex-direction: column;
-  flex-shrink: 0;
+  height: 100%;
 }
 
-/* ==========================================
-   1. 矢印（Navigation ボタン）
-   - サイトに合わせた温かみのあるブラウン＆ベージュ系の丸ボタン
-========================================== */
 @media (min-width: 769px) {
-  
+  .cafe-cards-slider {
+    width: 92%;
+    padding: 8px 10px 48px;
+  }
 
- .cafe-cards-slider :deep(.swiper-button-prev),
- .cafe-cards-slider :deep(.swiper-button-next) {
-  width: 35px;
-  height: 35px;
-  
-}
+  .cafe-cards-slider :deep(.swiper-button-prev),
+  .cafe-cards-slider :deep(.swiper-button-next) {
+    width: 40px;
+    height: 40px;
+  }
 
-/* PC表示の左右位置 */
-.cafe-cards-slider :deep(.swiper-button-prev) {
-  left: 5px;
-}
-.cafe-cards-slider :deep(.swiper-button-next) {
-  right: 5px;
-}
+  .cafe-cards-slider :deep(.swiper-button-prev)::after,
+  .cafe-cards-slider :deep(.swiper-button-next)::after {
+    font-size: 15px;
+  }
 
-/* 矢印アイコンのサイズ調整 */
-.cafe-cards-slider :deep(.swiper-button-prev)::after,
-.cafe-cards-slider :deep(.swiper-button-next)::after {
-  font-size: 16px ;
-  font-weight: bold;
-}
+  .cafe-cards-slider :deep(.swiper-button-prev):hover,
+  .cafe-cards-slider :deep(.swiper-button-next):hover {
+    background: #3e2b24;
+    color: #fffaf2;
+    border-color: #3e2b24;
+    transform: scale(1.06);
+  }
 
-/* ホバー時（PC） */
-.cafe-cards-slider :deep(.swiper-button-prev):hover,
-.cafe-cards-slider :deep(.swiper-button-next):hover {
-  color: var(--color-accent);
-  border-color: var(--color-accent);
-  box-shadow: 0 6px 16px rgba(62, 43, 36, 0.18);
+  .cafe-cards-slider :deep(.swiper-button-disabled) {
+    opacity: 0.25;
+    cursor: not-allowed;
+    pointer-events: none;
+  }
 }
-
-/* スライダーの端に到達した無効状態 */
-.cafe-cards-slider :deep(.swiper-button-disabled) {
-  opacity: 0.25 ;
-  cursor: not-allowed;
-  pointer-events: none;
-}
-
-}
-
 </style>

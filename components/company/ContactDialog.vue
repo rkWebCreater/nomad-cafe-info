@@ -28,7 +28,19 @@ const close = () => {
 }
 
 const handleBackdropClick = (event: MouseEvent) => {
-  if (event.target === contactDialog.value) {
+  const dialogEl = contactDialog.value
+  if (!dialogEl || event.target !== dialogEl) return
+
+  // キーボード操作（clientX/Y = 0）やダイアログ内側padding領域のクリックで誤って閉じないよう座標判定
+  if (event.clientX === 0 && event.clientY === 0) return
+  const rect = dialogEl.getBoundingClientRect()
+  const isInsideDialogBox =
+    event.clientX >= rect.left &&
+    event.clientX <= rect.right &&
+    event.clientY >= rect.top &&
+    event.clientY <= rect.bottom
+
+  if (!isInsideDialogBox) {
     close()
   }
 }

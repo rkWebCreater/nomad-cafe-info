@@ -1,130 +1,197 @@
-<!-- app/components/CafeCards.vue カフェスライダーのスライドのコンポーネント-->
-
+<!-- components/cafe/CafeCards.vue カフェカードのコンポーネント -->
 <script lang="ts" setup>
-import { type CafeType } from "@/schemas/cafe"
+import { type CafeType } from '@/schemas/cafe'
 
-// 1. コンポーネントが受け取る props の型定義（Zod由来の型を使用）
-const props = defineProps<{
+defineProps<{
   cafe: CafeType
 }>()
-
-/* 2. 画像URLにキャッシュバスティング用のクエリパラメータを自動付与する算出プロパティ
-const optimizedImageUrl = computed(() => {
-  const url = props.cafe.imageUrl
-  if (!url) return ''
-
-  // すでにクエリパラメータが含まれている場合は '&'、なければ '?' で連結する
-  const separator = url.includes('?') ? '&' : '?'
-
-  // 3. Vercelのデプロイ環境ごとに自動で変わるGitコミットハッシュを取得
-  // ※ ローカル開発時（環境変数がない場合）は現在のタイムスタンプ（Date.now()）にフォールバック
-  const commitSha = import.meta.env.VERCEL_GIT_COMMIT_SHA || Date.now().toString()
-  
-  // 4. ハッシュが長すぎるため、先頭の8文字にスライスしてスッキリさせる
-  const version = commitSha.slice(0, 8)
-
-  // 5. 元のURLの末尾に '?v=xxxxx'（または '&v=xxxxx'）を結合した新しいURLを返す
-  return `${url}${separator}v=${version}`
-})
-*/
 </script>
 
 <template>
-
   <NuxtLink v-if="cafe" :to="`/cafes/${cafe.id}`" class="card-link text-left flex flex-col flex-1">
-    <img 
-      :src="cafe.imageUrl"
-      :key="cafe.id"
-      class="cafe-img object-cover rounded-t-lg" 
-      :alt="cafe.name" 
-      width= 500
-      height= 333
-      loading="lazy"
-    />
-    <div class="p-5 grid grid-rows-[auto_1fr_auto] gap-1 content-between card-body-height flex-1 bg-white rounded-b-lg">
-      <div>
-        <span class="cafe-area text-xs bg-amber-100 text-amber-800 font-semibold px-2.5 py-0.5 rounded inline-block">{{ cafe.areaNameJa }}</span>
-        <h3 class="cafe-title font-bold mt-2 min-h-[1.5rem] px-1 py-0.5 line-clamp-2">{{ cafe.name }}</h3>
-      </div>
-      <div class="flex flex-col justify-start">
+    <div class="cafe-img-wrap">
+      <img
+        :src="cafe.imageUrl"
+        :key="cafe.id"
+        class="cafe-img"
+        :alt="cafe.name"
+        width="500"
+        height="333"
+        loading="lazy"
+      />
+      <span class="cafe-area-badge">{{ cafe.areaNameJa }}</span>
+    </div>
+
+    <div class="card-body">
+      <h3 class="cafe-title line-clamp-2">{{ cafe.name }}</h3>
+
+      <div class="cafe-meta-list">
         <ClientOnly>
-          <p class="cafe-meta text-sm mt-1">🕒 {{ cafe.businessHours }}</p>
-          <p class="cafe-meta text-sm mt-1">📍 {{ cafe.address }}</p>
+          <p v-if="cafe.businessHours" class="cafe-meta">
+            <span class="meta-icon" aria-hidden="true">🕒</span>
+            <span>{{ cafe.businessHours }}</span>
+          </p>
+          <p v-if="cafe.address" class="cafe-meta">
+            <span class="meta-icon" aria-hidden="true">📍</span>
+            <span class="line-clamp-1">{{ cafe.address }}</span>
+          </p>
         </ClientOnly>
       </div>
-      <div class="tags mt-2 flex gap-2 text-xs text-gray-500">
-        <span class="c-cafe-tag px-2 py-1 rounded">
-          <img src="/images/icon/wifi_icon.svg" alt="wifiのアイコン" width="16" height="16" class="w-4 inline-block"/> 
-          {{ cafe.features?.wifi?.available ? '◎' : '✖' }}
+
+      <div class="feature-badges">
+        <span
+          class="feature-pill"
+          :class="cafe.features?.wifi?.available ? 'is-available' : 'is-unavailable'"
+        >
+          <img src="/images/icon/wifi_icon.svg" alt="" width="14" height="14" class="pill-icon" aria-hidden="true" />
+          <span>Wi-Fi {{ cafe.features?.wifi?.available ? 'あり' : 'なし' }}</span>
         </span>
-        <span class="c-cafe-tag px-2 py-1 rounded">
-          <img src="/images/icon/power_icon.svg" alt="電源のアイコン" width="16" height="16" class="w-4 inline-block"/> 
-          {{ cafe.features?.power?.available ? '◎' : '✖' }}
+
+        <span
+          class="feature-pill"
+          :class="cafe.features?.power?.available ? 'is-available' : 'is-unavailable'"
+        >
+          <img src="/images/icon/power_icon.svg" alt="" width="14" height="14" class="pill-icon" aria-hidden="true" />
+          <span>電源 {{ cafe.features?.power?.available ? 'あり' : 'なし' }}</span>
         </span>
       </div>
     </div>
   </NuxtLink>
-
 </template>
 
 <style scoped>
 .card-link {
-   width: 100%;
-   max-width: 500px;
-   align-items: stretch;
+  width: 100%;
+  max-width: 500px;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  text-decoration: none;
+  background: #ffffff;
+  border-radius: 16px;
+  border: 1px solid rgba(214, 191, 167, 0.55);
+  box-shadow: 0 6px 20px rgba(62, 43, 36, 0.06);
+  overflow: hidden;
+  transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+}
+
+.card-link:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 14px 30px rgba(62, 43, 36, 0.12);
+  border-color: rgba(181, 142, 99, 0.85);
+}
+
+.cafe-img-wrap {
+  position: relative;
+  width: 100%;
+  height: 196px;
+  overflow: hidden;
+  background: #e9dfd3;
+  flex-shrink: 0;
 }
 
 .cafe-img {
   width: 100%;
-  height: 200px;          /* 画像の高さ */
+  height: 100%;
   object-fit: cover;
-  flex-shrink: 0;         /* 画像が縮小されないようにする */
-  display: flex;
-  flex-direction: column;
-  overflow: hidden;
+  display: block;
+  transition: transform 0.45s ease;
+}
+
+.card-link:hover .cafe-img {
+  transform: scale(1.04);
+}
+
+.cafe-area-badge {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: #3d2a23;
+  background: rgb(210 169 51);
+  -webkit-backdrop-filter: blur(4px);
+  backdrop-filter: blur(4px);
+  padding: 4px 11px;
+  border-radius: 999px;
+}
+
+.card-body {
+  padding: 16px 18px 18px;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  gap: 10px;
+  flex: 1;
 }
 
 .cafe-title {
   color: var(--color-text);
+  font-size: 1.05rem;
+  font-weight: 700;
+  line-height: 1.4;
+  margin: 0;
+  min-height: 1.5rem;
+}
+
+.cafe-meta-list {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
 }
 
 .cafe-meta {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
   color: var(--color-muted);
+  font-size: 0.8rem;
+  line-height: 1.45;
+  margin: 0;
 }
 
-.tags {
-  & span {
-     color: var(--color-muted);
-     background: rgba(248, 227, 192, 0.2);
-     display: flex;
-     gap: 4px;
-     flex-wrap: wrap;
-     justify-content: space-around;
-     align-content: center;
-  }
+.meta-icon {
+  flex-shrink: 0;
+  font-size: 0.78rem;
 }
 
+.feature-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding-top: 8px;
+  border-top: 1px dashed rgba(214, 191, 167, 0.6);
+}
+
+.feature-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 0.74rem;
+  font-weight: 600;
+  padding: 4px 10px;
+  border-radius: 999px;
+}
+
+.feature-pill.is-available {
+  color: #4d321d;
+  background: #f8eedf;
+  border: 1px solid rgba(210, 169, 51, 0.45);
+}
+
+.feature-pill.is-unavailable {
+  color: #9e938c;
+  background: #f4f1ed;
+  border: 1px solid rgba(214, 191, 167, 0.35);
+}
+
+.pill-icon {
+  width: 14px;
+  height: 14px;
+  display: block;
+}
+
+.feature-pill.is-unavailable .pill-icon {
+  opacity: 0.4;
+}
 </style>
-
-<!-- 
-現象:
-アプリ内のスライダー（CafeCards / CafeSlider）において、時間判定によるリストの切り替えを行った際、「前の夜営業のときに表示されていた別のカフェの画像がそのまま残留してしまう」という表示上のバグが発生
-
-ユーザーの確認環境:
-Vercelの本番・プレビュー環境およびブラウザの検証ツール上で確認
-
-2. 試したアプローチと検証プロセス
-初期の疑い（キャッシュバスティングの調整）:
-画像URLに動的なクエリパラメータ（Gitのコミットハッシュやタイムスタンプ）を付与してキャッシュを回避しようと試みるも、Vercel上ではビルド時のハッシュが固定化されるなどの理由から根本解決に至らず。
-
-Vue・スライダー側の :key の見直し:
-リストやスライド（SwiperSlide）、コンポーネント（<NuxtImg>）に対して、カフェのIDや営業状態、配列の長さを組み合わせたキーを付与し、強制的な再描画・再マウントを試みました。
-
-根本原因の特定（<NuxtImg> の内部キャッシュ・IPXの仕様）:
-リストやスライダー（Swiper）が動的に切り替わる際、Nuxt公式の画像最適化コンポーネントである <NuxtImg> が内部のキャッシュやプレースホルダー・描画ステートを強く保持し続けてしまい、データ（cafe.imageUrl）が変わっても古い画像が表示され続けることが判明しました。
-
-3. 最終的な解決策
-通常の <img> タグへの置き換え:CafeCards.vue 内で使用していた <NuxtImg> を、ブラウザが素直に描画・更新してくれる通常の <img> タグ に戻しました。
-
-結果:
-ブラウザ標準の挙動により、データ（URL）の切り替えやスライダーの再描画に画像がしっかりと追従するようになり、残留バグが完全に解消されました。 -->

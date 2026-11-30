@@ -99,9 +99,7 @@ function resetFilters() {
   max-width: 920px;
   margin: 0 auto;
   padding: 32px 20px;
-  border-radius: 24px;
   background: rgba(255, 252, 247, 0.78);
-  box-shadow: 0 10px 30px rgba(62, 43, 36, 0.05);
 }
 
 .tag-eyebrow {
@@ -142,7 +140,7 @@ function resetFilters() {
   border-radius: 999px;
   background: #ffffff;
   color: var(--color-text);
-  border: 1.5px solid rgba(214, 191, 167, 0.85);
+  border: 1.5px solid rgb(233 232 229);
   font-size: 0.86rem;
   font-weight: 600;
   cursor: pointer;

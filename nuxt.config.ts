@@ -1,15 +1,14 @@
-// @ts-nocheck 
-
 export default defineNuxtConfig({
   compatibilityDate: '2025-07-15',
   devtools: { enabled: true },
 
- // swiper element webcomponent 読み込み
+  // swiper element webcomponent 読み込み
   vue: {
     compilerOptions: {
       isCustomElement: (tag) => /^(swiper|swiper-slide|swiper-container)$/.test(tag),
     },
   },
+
   nitro: {
     prerender: {
       // 検索ページ（クエリパラメータ付き含む）の事前生成を対象外にする
@@ -17,102 +16,116 @@ export default defineNuxtConfig({
         '/search',
         '/Search',
         '/nomad-cafe-info/search',
-        '/nomad-cafe-info/Search'
-      ]
-    }
+        '/nomad-cafe-info/Search',
+      ],
+    },
   },
+
   // Vite 8 と既存 Tailwind CSS v3 の CSS minify 互換性を保つ
   vite: {
-      build: {
-           // Vite 8 でデフォルトになった lightningcss を避け、
-           // 従来（Vite 7以前）の esbuild による CSS ミニファイに固定して互換性を維持
-           cssMinify: 'esbuild'
-      },
-      optimizeDeps: {
+    build: {
+      cssMinify: 'esbuild',
+    },
+    optimizeDeps: {
       include: [
         '@vue/devtools-core',
         'swiper/modules',
         'swiper/vue',
         'zod',
-      ]
-    }
-  },
-  // 実験的機能やnitroの最適化（必要に応じて）
-  experimental: {
-    inlineSSRStyles: true // SSR時のCSSをインライン化してレンダリングブロックを軽減
+      ],
+    },
   },
 
-  runtimeConfig:{
+  hooks: {
+    // @nuxt/vite-builder が内部付与する旧 css.devSourcemap を Vite 8 推奨の dev.sourcemap.css へ移行
+    'vite:extendConfig'(viteConfig) {
+      const cssOpts = viteConfig.css as Record<string, unknown> | undefined
+      if (cssOpts && 'devSourcemap' in cssOpts) {
+        const enabled = Boolean(cssOpts.devSourcemap)
+        delete cssOpts.devSourcemap
+
+        const rawConfig = viteConfig as Record<string, unknown>
+        const currentDev = (rawConfig.dev as Record<string, unknown> | undefined) ?? {}
+        const currentSourcemap = currentDev.sourcemap
+
+        if (typeof currentSourcemap !== 'boolean') {
+          rawConfig.dev = {
+            ...currentDev,
+            sourcemap: {
+              ...((currentSourcemap as Record<string, unknown> | undefined) ?? {}),
+              css: enabled,
+            },
+          }
+        }
+      }
+    },
+  },
+
+  runtimeConfig: {
     // サーバーサイドでのみアクセス可能（ブラウザには露出しない）
-    geminiApiKey: process.env.GEMINI_API_KEY
+    geminiApiKey: process.env.GEMINI_API_KEY || '',
   },
 
- // モジュールのインストール
-  modules: [ 
-    '@nuxtjs/tailwindcss' ,
+  modules: [
+    '@nuxtjs/tailwindcss',
     '@nuxt/image',
-    '@nuxt/fonts'
+    '@nuxt/fonts',
   ],
-  // 静的に配信できるページ（トップページなど）をあらかじめビルド時に生成する
+
   routeRules: {
     '/': { prerender: true },
     '/search': { swr: 3600 },
   },
+
   image: {
-    // 外部CDNやUnsplashのドメインを許可
-    domains: [
-      'images.unsplash.com'
-    ],
-    // クオリティやデフォルト設定
+    domains: ['images.unsplash.com'],
     quality: 80,
-    format: ['avif', 'webp']
-  },
-  // tailwindcssの設定をNuxtに渡す
-  tailwindcss: {
-    exposeConfig: true,
-    viewer: false
+    format: ['avif', 'webp'],
   },
 
-  // 3. Nuxt本体のPostCSS設定（これがモジュールの自動生成を上書きします）
+  tailwindcss: {
+    exposeConfig: true,
+    viewer: false,
+  },
+
   postcss: {
     plugins: {
-      'tailwindcss/nesting': false // 👈 tailwindcssの「中」ではなく「外」に書きます
-    }
+      'tailwindcss/nesting': false,
+    },
   },
 
   css: [
     '@/app/assets/css/main.css',
     'swiper/css',
     'swiper/css/navigation',
-    'swiper/css/pagination'
+    'swiper/css/pagination',
   ],
 
-  // ルートディレクトリをソースディレクトリにする場合
   srcDir: '.',
 
-  //  app内設定 外部のモジュールをインストール不要
-  app: { 
-    // Vercelのドメイン直下で配信するため、ベースURLをルートに固定します。
+  app: {
     baseURL: '/',
     head: {
-      title: 'nomad-cafe-info', 
-      htmlAttrs:{
-        lang : 'ja'
+      title: 'Nomad Cafe Info | 集中できるノマド向けカフェ検索',
+      htmlAttrs: {
+        lang: 'ja',
       },
       meta: [
-        { name: 'description', content: 'カフェ検索webアプリをvue nuxt typescriptで開発' }
+        {
+          name: 'description',
+          content:
+            '在宅ワーカー・ノマドワーカー向けに、Wi-Fi・電源・一人席など作業環境が整った厳選パートナーカフェを検索できるWebアプリ。現在営業中の店舗や自然文AI検索に対応。',
+        },
+        { property: 'og:site_name', content: 'Nomad Cafe Info' },
+        { property: 'og:type', content: 'website' },
       ],
       link: [
-        { rel: 'icon', type: 'image/png', href: '/favicon-96x96.png', sizes: '96x96' }, //favicon設定
+        { rel: 'icon', type: 'image/png', href: '/favicon-96x96.png', sizes: '96x96' },
         { rel: 'icon', type: 'image/svg+xml', href: '/favicon.svg' },
         { rel: 'shortcut icon', href: '/favicon.ico' },
         { rel: 'apple-touch-icon', sizes: '180x180', href: '/apple-touch-icon.png' },
-        { rel: 'manifest', href: '/site.webmanifest' }
-      ]
-      
-    }
+        { rel: 'manifest', href: '/site.webmanifest' },
+      ],
+    },
   },
-
-  
-
 })

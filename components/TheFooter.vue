@@ -166,9 +166,6 @@ import { TAGS } from '~/constants/tags'
   justify-content: center;
   gap: 8px 10px;
   padding: 8px 16px;
-  border-radius: 999px;
-  background: rgba(255, 252, 247, 0.85);
-  border: 1px solid rgba(214, 191, 167, 0.75);
 }
 
 .operator-label {

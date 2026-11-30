@@ -13,7 +13,6 @@ export type CafeFeatures = Partial<Record<FeatureKey, CafeFeature>>
 // javascript: や data: スキームによるXSSを防ぎ、http/https のみを許可するURLスキーマ
 export const HttpUrlSchema = z
   .string()
-  .url()
   .refine((val) => /^https?:\/\//i.test(val), {
     message: 'URLは http:// または https:// で始まる必要があります',
   })
@@ -25,6 +24,7 @@ export const socialLinkSchema = z.object({
 
 export type SnsLinksSchema = z.infer<typeof socialLinkSchema>
 
+//カフェデータ一件のスキーマ
 export const CafeSchema = z.object({
   id: z.string(),
   name: z.string().min(1),

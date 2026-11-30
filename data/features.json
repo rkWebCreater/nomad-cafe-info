@@ -30,8 +30,8 @@
     "iconImg" : "/images/icon/no-smoking_icon.svg"
   },
   "meeting": {
-    "name": "打あわせ可",
-    "keywords": ["打あわせ可", "打ち合わせ", "打合せ", "ミーティング", "商談"],
+    "name": "打ち合わせ可",
+    "keywords": ["打ち合わせ可", "打あわせ可", "打ち合わせ", "打合せ", "ミーティング", "商談"],
     "iconImg" : "/images/icon/meeting_icon.svg"
   }
 }

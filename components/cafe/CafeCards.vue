@@ -109,8 +109,8 @@ defineProps<{
   font-size: 0.72rem;
   font-weight: 700;
   letter-spacing: 0.04em;
-  color: #3d2a23;
-  background: rgb(210 169 51);
+  color: rgb(210 169 51);
+  background: rgb(61, 42, 35);
   -webkit-backdrop-filter: blur(4px);
   backdrop-filter: blur(4px);
   padding: 4px 11px;

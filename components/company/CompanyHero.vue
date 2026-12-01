@@ -587,7 +587,7 @@ const emit = defineEmits<{
   .hero-catch-panel {
     justify-self: start;
     padding: 12px 0 12px clamp(24px, 3vw, 40px);
-    margin-top: clamp(44px, 5vw, 72px);
+    
   }
 
   .catch-kicker {

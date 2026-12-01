@@ -109,8 +109,8 @@ defineProps<{
   font-size: 0.72rem;
   font-weight: 700;
   letter-spacing: 0.04em;
-  color: rgb(210 169 51);
-  background: rgb(61, 42, 35);
+  color: var(--color-text-white);
+  background: rgba(45, 31, 24, 0.78);
   -webkit-backdrop-filter: blur(4px);
   backdrop-filter: blur(4px);
   padding: 4px 11px;
@@ -118,7 +118,7 @@ defineProps<{
 }
 
 .card-body {
-  padding: 16px 18px 18px;
+  padding: 30px;
   display: grid;
   grid-template-rows: auto 1fr auto;
   gap: 10px;
@@ -132,12 +132,14 @@ defineProps<{
   line-height: 1.4;
   margin: 0;
   min-height: 1.5rem;
+  margin-bottom:10px;
 }
 
 .cafe-meta-list {
   display: flex;
   flex-direction: column;
   gap: 5px;
+  margin-bottom:10px;
 }
 
 .cafe-meta {
@@ -160,7 +162,6 @@ defineProps<{
   flex-wrap: wrap;
   gap: 8px;
   padding-top: 8px;
-  border-top: 1px dashed rgba(214, 191, 167, 0.6);
 }
 
 .feature-pill {
@@ -175,8 +176,8 @@ defineProps<{
 
 .feature-pill.is-available {
   color: #4d321d;
-  background: #f8eedf;
-  border: 1px solid rgba(210, 169, 51, 0.45);
+  background: var(--color-base);
+  border: 1px solid var(--color-border);
 }
 
 .feature-pill.is-unavailable {

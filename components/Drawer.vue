@@ -7,7 +7,7 @@
     <!-- 固定ヘッダーバー（PCはスクロール中非表示・停止時に出現 / スマホは常時表示） -->
     <header class="site-header" :class="{ 'is-hidden-on-scroll': isHeaderHiddenOnPc }">
       <div class="header-inner">
-        <NuxtLink to="/" class="header-brand" aria-label="Nomad Cafe Info トップページへ" @click="closeMenu">
+        <NuxtLink to="/" class="header-brand" aria-label="Nomad Cafe Info トップページへ" @click="closeMenu(false)">
           <img
             src="/images/Logo/nomad_cafe_info.webp"
             alt="Nomad Cafe Info"
@@ -34,6 +34,7 @@
         <!-- ハンバーガーボタン（トリガー） -->
         <button
           id="menu-trigger"
+          ref="menuTriggerRef"
           type="button"
           :class="{ 'is-active': isOpen }"
           :aria-expanded="isOpen"
@@ -53,17 +54,28 @@
         v-if="isOpen"
         class="drawer-backdrop"
         aria-hidden="true"
-        @click="closeMenu"
+        @click="closeMenu(true)"
       ></div>
     </Transition>
 
-    <!-- ドロワーメニュー本体 -->
+    <!-- ドロワーメニュー本体（inertで非表示時のフォーカスと支援技術ツリーを安全に無効化） -->
     <div
       id="drawer-menu"
+      ref="drawerMenuRef"
       :class="['drawer-menu', { 'is-open': isOpen }]"
-      :aria-hidden="!isOpen"
       :inert="!isOpen"
     >
+      <button
+        ref="drawerCloseBtnRef"
+        type="button"
+        class="drawer-close-btn"
+        aria-label="メニューを閉じる"
+        @click="closeMenu(true)"
+      >
+        <span aria-hidden="true"></span>
+        <span aria-hidden="true"></span>
+      </button>
+
       <nav class="drawer-nav" aria-label="ドロワーナビゲーション">
         <div class="tag-section">
           <TagSection class="tagConpo" />
@@ -71,7 +83,7 @@
 
         <ul class="drawer-links">
           <li v-for="item in menuItem" :key="item.id">
-            <NuxtLink :to="item.path" class="menu_text_color" @click="closeMenu">
+            <NuxtLink :to="item.path" class="menu_text_color" @click="closeMenu(false)">
               {{ item.name }}
             </NuxtLink>
           </li>
@@ -84,7 +96,7 @@
           <p class="drawer-company-desc">
             掲載カフェの集客・Webマーケティングを支援しています。
           </p>
-          <NuxtLink to="/company" class="drawer-company-btn" @click="closeMenu">
+          <NuxtLink to="/company" class="drawer-company-btn" @click="closeMenu(false)">
             運営会社・支援内容を見る →
           </NuxtLink>
         </div>
@@ -99,6 +111,10 @@ const isOpen = ref(false)
 const isDesktop = ref(false)
 const isScrolling = ref(false)
 
+const menuTriggerRef = ref<HTMLButtonElement | null>(null)
+const drawerCloseBtnRef = ref<HTMLButtonElement | null>(null)
+const drawerMenuRef = ref<HTMLDivElement | null>(null)
+
 let scrollStopTimer: ReturnType<typeof setTimeout> | null = null
 let hashScrollTimer: ReturnType<typeof setTimeout> | null = null
 let lastScrollY = 0
@@ -108,12 +124,45 @@ const isHeaderHiddenOnPc = computed(
   () => isDesktop.value && isScrolling.value && !isOpen.value
 )
 
-const toggleMenu = () => {
-  isOpen.value = !isOpen.value
+const setBodyScrollLock = (locked: boolean) => {
+  if (import.meta.client) {
+    document.body.style.overflow = locked ? 'hidden' : ''
+  }
 }
 
-const closeMenu = () => {
+const openMenu = () => {
+  isOpen.value = true
+  setBodyScrollLock(true)
+  nextTick(() => {
+    drawerCloseBtnRef.value?.focus({ preventScroll: true })
+  })
+}
+
+const closeMenu = (restoreFocus = false) => {
+  if (!isOpen.value) return
+
+  // 非表示化（inert付与）の前にドロワー内部のフォーカスを確実に外す（WAI-ARIA警告防止）
+  if (import.meta.client) {
+    const activeEl = document.activeElement as HTMLElement | null
+    if (activeEl && drawerMenuRef.value?.contains(activeEl)) {
+      if (restoreFocus && menuTriggerRef.value) {
+        menuTriggerRef.value.focus({ preventScroll: true })
+      } else {
+        activeEl.blur()
+      }
+    }
+  }
+
   isOpen.value = false
+  setBodyScrollLock(false)
+}
+
+const toggleMenu = () => {
+  if (isOpen.value) {
+    closeMenu(true)
+  } else {
+    openMenu()
+  }
 }
 
 const clearScrollTimer = () => {
@@ -170,7 +219,7 @@ const scrollToTarget = (targetId: string) => {
   if (import.meta.client) {
     const targetElement = document.getElementById(targetId)
     if (targetElement) {
-      const headerHeight = 76
+      const headerHeight = 88
       const targetPosition =
         targetElement.getBoundingClientRect().top + window.scrollY - headerHeight
 
@@ -203,7 +252,7 @@ const checkAndScroll = () => {
 
 const handleKeydown = (e: KeyboardEvent) => {
   if (e.key === 'Escape' && isOpen.value) {
-    closeMenu()
+    closeMenu(true)
   }
 }
 
@@ -218,6 +267,7 @@ onMounted(() => {
 })
 
 onUnmounted(() => {
+  setBodyScrollLock(false)
   clearScrollTimer()
   clearHashScrollTimer()
   desktopMediaQuery?.removeEventListener('change', handleDesktopMediaChange)
@@ -235,7 +285,7 @@ watch(
 watch(
   () => route.fullPath,
   () => {
-    closeMenu()
+    closeMenu(false)
   }
 )
 </script>
@@ -250,12 +300,12 @@ watch(
 
 .site-header {
   position: fixed;
-  top: 0;
+  top: 10px;
   left: 0;
   width: 100%;
   height: 60px;
   z-index: 9990;
-  background: rgba(245, 239, 229, 0.9);
+  background: rgba(250, 246, 239, 0.9);
   -webkit-backdrop-filter: blur(10px);
   backdrop-filter: blur(10px);
   border-bottom: 1px solid rgba(214, 191, 167, 0.45);
@@ -298,11 +348,13 @@ watch(
     height: 68px;
     transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.24s ease;
     will-change: transform, opacity;
+    border-radius: 50px;
+    border: 1px solid rgba(0, 0, 0, 0.1);
   }
 
-  /* PC表示のみ：スクロール中は非表示、スクロール停止時のみ出現 */
+  /* PC表示のみ：スクロール中は非表示（top: 10px 分も含めて画面外へ完全に退避）、スクロール停止時のみ出現 */
   .site-header.is-hidden-on-scroll:not(:focus-within) {
-    transform: translateY(-100%);
+    transform: translateY(calc(-100% - 16px));
     opacity: 0;
     pointer-events: none;
   }
@@ -357,9 +409,7 @@ watch(
   .partner-pill-link {
     font-size: 0.78rem;
     font-weight: 600;
-    color: #3e2b24;
-    background: rgba(255, 252, 247, 0.9);
-    border: 1px solid var(--color-border);
+    color: var(--color-text);
     padding: 7px 14px;
     border-radius: 999px;
     text-decoration: none;
@@ -464,6 +514,47 @@ watch(
 
 .drawer-menu.is-open {
   transform: translateX(0);
+}
+
+.drawer-close-btn {
+  position: absolute;
+  top: 18px;
+  right: 18px;
+  width: 38px;
+  height: 38px;
+  background: #3e2b24;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: background-color 0.2s ease;
+}
+
+.drawer-close-btn:hover {
+  background: #553b2f;
+}
+
+.drawer-close-btn:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+.drawer-close-btn span {
+  position: absolute;
+  width: 18px;
+  height: 2px;
+  border-radius: 2px;
+  background: #ffffff;
+}
+
+.drawer-close-btn span:nth-child(1) {
+  transform: rotate(45deg);
+}
+
+.drawer-close-btn span:nth-child(2) {
+  transform: rotate(-45deg);
 }
 
 .drawer-nav {

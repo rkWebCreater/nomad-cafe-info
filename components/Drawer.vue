@@ -7,7 +7,7 @@
     <!-- 固定ヘッダーバー（PCはスクロール中非表示・停止時に出現 / スマホは常時表示） -->
     <header class="site-header" :class="{ 'is-hidden-on-scroll': isHeaderHiddenOnPc }">
       <div class="header-inner">
-        <NuxtLink to="/" class="header-brand" aria-label="Nomad Cafe Info トップページへ" @click="closeMenu(false)">
+        <NuxtLink to="/" class="header-brand" aria-label="Nomad Cafe Info トップページへ" @click="closeMenu">
           <img
             src="/images/Logo/nomad_cafe_info.webp"
             alt="Nomad Cafe Info"
@@ -34,7 +34,6 @@
         <!-- ハンバーガーボタン（トリガー） -->
         <button
           id="menu-trigger"
-          ref="menuTriggerRef"
           type="button"
           :class="{ 'is-active': isOpen }"
           :aria-expanded="isOpen"
@@ -48,29 +47,22 @@
       </div>
     </header>
 
-    <!-- 背景オーバーレイ（クリックでドロワーを閉じる） -->
-    <Transition name="fade-backdrop">
-      <div
-        v-if="isOpen"
-        class="drawer-backdrop"
-        aria-hidden="true"
-        @click="closeMenu(true)"
-      ></div>
-    </Transition>
-
-    <!-- ドロワーメニュー本体（inertで非表示時のフォーカスと支援技術ツリーを安全に無効化） -->
-    <div
+    <!-- ドロワーメニュー本体（HTML標準 <dialog> + Top Layer + closedby="any"） -->
+    <dialog
       id="drawer-menu"
       ref="drawerMenuRef"
-      :class="['drawer-menu', { 'is-open': isOpen }]"
-      :inert="!isOpen"
+      class="drawer-menu"
+      closedby="any"
+      aria-label="サイトメニュー"
+      @close="handleDialogClose"
+      @click="handleDialogBackdropClick"
     >
       <button
-        ref="drawerCloseBtnRef"
         type="button"
         class="drawer-close-btn"
         aria-label="メニューを閉じる"
-        @click="closeMenu(true)"
+        autofocus
+        @click="closeMenu"
       >
         <span aria-hidden="true"></span>
         <span aria-hidden="true"></span>
@@ -83,7 +75,7 @@
 
         <ul class="drawer-links">
           <li v-for="item in menuItem" :key="item.id">
-            <NuxtLink :to="item.path" class="menu_text_color" @click="closeMenu(false)">
+            <NuxtLink :to="item.path" class="menu_text_color" @click="closeMenu">
               {{ item.name }}
             </NuxtLink>
           </li>
@@ -96,12 +88,12 @@
           <p class="drawer-company-desc">
             掲載カフェの集客・Webマーケティングを支援しています。
           </p>
-          <NuxtLink to="/company" class="drawer-company-btn" @click="closeMenu(false)">
+          <NuxtLink to="/company" class="drawer-company-btn" @click="closeMenu">
             運営会社・支援内容を見る →
           </NuxtLink>
         </div>
       </nav>
-    </div>
+    </dialog>
   </div>
 </template>
 
@@ -111,9 +103,7 @@ const isOpen = ref(false)
 const isDesktop = ref(false)
 const isScrolling = ref(false)
 
-const menuTriggerRef = ref<HTMLButtonElement | null>(null)
-const drawerCloseBtnRef = ref<HTMLButtonElement | null>(null)
-const drawerMenuRef = ref<HTMLDivElement | null>(null)
+const drawerMenuRef = ref<HTMLDialogElement | null>(null)
 
 let scrollStopTimer: ReturnType<typeof setTimeout> | null = null
 let hashScrollTimer: ReturnType<typeof setTimeout> | null = null
@@ -124,42 +114,46 @@ const isHeaderHiddenOnPc = computed(
   () => isDesktop.value && isScrolling.value && !isOpen.value
 )
 
-const setBodyScrollLock = (locked: boolean) => {
-  if (import.meta.client) {
-    document.body.style.overflow = locked ? 'hidden' : ''
-  }
-}
-
 const openMenu = () => {
+  const dialog = drawerMenuRef.value
+  if (!dialog || dialog.open) return
+  dialog.showModal()
   isOpen.value = true
-  setBodyScrollLock(true)
-  nextTick(() => {
-    drawerCloseBtnRef.value?.focus({ preventScroll: true })
-  })
 }
 
-const closeMenu = (restoreFocus = false) => {
-  if (!isOpen.value) return
-
-  // 非表示化（inert付与）の前にドロワー内部のフォーカスを確実に外す（WAI-ARIA警告防止）
-  if (import.meta.client) {
-    const activeEl = document.activeElement as HTMLElement | null
-    if (activeEl && drawerMenuRef.value?.contains(activeEl)) {
-      if (restoreFocus && menuTriggerRef.value) {
-        menuTriggerRef.value.focus({ preventScroll: true })
-      } else {
-        activeEl.blur()
-      }
-    }
+const closeMenu = () => {
+  const dialog = drawerMenuRef.value
+  if (dialog?.open) {
+    dialog.close()
   }
-
   isOpen.value = false
-  setBodyScrollLock(false)
+}
+
+const handleDialogClose = () => {
+  isOpen.value = false
+}
+
+// closedby="any" 未対応ブラウザ向けフォールバック（::backdrop 領域クリックで閉じる）
+const handleDialogBackdropClick = (event: MouseEvent) => {
+  const dialog = drawerMenuRef.value
+  if (!dialog || !dialog.open || event.target !== dialog) return
+  if (event.clientX === 0 && event.clientY === 0) return
+
+  const rect = dialog.getBoundingClientRect()
+  const isOutside =
+    event.clientX < rect.left ||
+    event.clientX > rect.right ||
+    event.clientY < rect.top ||
+    event.clientY > rect.bottom
+
+  if (isOutside) {
+    closeMenu()
+  }
 }
 
 const toggleMenu = () => {
   if (isOpen.value) {
-    closeMenu(true)
+    closeMenu()
   } else {
     openMenu()
   }
@@ -250,12 +244,6 @@ const checkAndScroll = () => {
   }
 }
 
-const handleKeydown = (e: KeyboardEvent) => {
-  if (e.key === 'Escape' && isOpen.value) {
-    closeMenu(true)
-  }
-}
-
 onMounted(() => {
   checkAndScroll()
   lastScrollY = window.scrollY
@@ -263,16 +251,13 @@ onMounted(() => {
   isDesktop.value = desktopMediaQuery.matches
   desktopMediaQuery.addEventListener('change', handleDesktopMediaChange)
   window.addEventListener('scroll', handleScroll, { passive: true })
-  window.addEventListener('keydown', handleKeydown)
 })
 
 onUnmounted(() => {
-  setBodyScrollLock(false)
   clearScrollTimer()
   clearHashScrollTimer()
   desktopMediaQuery?.removeEventListener('change', handleDesktopMediaChange)
   window.removeEventListener('scroll', handleScroll)
-  window.removeEventListener('keydown', handleKeydown)
 })
 
 watch(
@@ -285,7 +270,7 @@ watch(
 watch(
   () => route.fullPath,
   () => {
-    closeMenu(false)
+    closeMenu()
   }
 )
 </script>
@@ -435,7 +420,6 @@ watch(
   border: none;
   border-radius: 8px;
   cursor: pointer;
-  z-index: 10002;
   display: inline-flex;
   flex-direction: column;
   justify-content: center;
@@ -472,48 +456,74 @@ watch(
 }
 
 /* ===================================================
-   背景オーバーレイ
-=================================================== */
-.drawer-backdrop {
-  position: fixed;
-  inset: 0;
-  background: rgba(34, 21, 14, 0.42);
-  -webkit-backdrop-filter: blur(2px);
-  backdrop-filter: blur(2px);
-  z-index: 9998;
-}
-
-.fade-backdrop-enter-active,
-.fade-backdrop-leave-active {
-  transition: opacity 0.28s ease;
-}
-
-.fade-backdrop-enter-from,
-.fade-backdrop-leave-to {
-  opacity: 0;
-}
-
-/* ===================================================
-   ドロワーメニュー本体
+   ドロワーメニュー本体（ネイティブ <dialog> + @starting-style）
 =================================================== */
 .drawer-menu {
   position: fixed;
-  top: 0;
-  right: 0;
+  inset: 0 0 0 auto;
+  margin: 0;
   width: min(310px, 86vw);
+  max-width: none;
   height: 100dvh;
+  max-height: none;
+  border: none;
   background: var(--color-base);
+  color: var(--color-text);
   box-shadow: -8px 0 32px rgba(42, 26, 17, 0.16);
-  z-index: 9999;
   padding: 80px 22px 28px;
   box-sizing: border-box;
   overflow-y: auto;
+  overscroll-behavior: contain;
   transform: translateX(100%);
-  transition: transform 0.36s cubic-bezier(0.16, 1, 0.3, 1);
+  transition:
+    transform 0.36s cubic-bezier(0.16, 1, 0.3, 1),
+    overlay 0.36s cubic-bezier(0.16, 1, 0.3, 1) allow-discrete,
+    display 0.36s cubic-bezier(0.16, 1, 0.3, 1) allow-discrete;
 }
 
-.drawer-menu.is-open {
+.drawer-menu[open] {
   transform: translateX(0);
+}
+
+@starting-style {
+  .drawer-menu[open] {
+    transform: translateX(100%);
+  }
+}
+
+.drawer-menu::backdrop {
+  background: rgba(34, 21, 14, 0);
+  -webkit-backdrop-filter: blur(0px);
+  backdrop-filter: blur(0px);
+  overflow: hidden;
+  overscroll-behavior: contain;
+  transition:
+    background-color 0.28s ease,
+    backdrop-filter 0.28s ease,
+    -webkit-backdrop-filter 0.28s ease,
+    overlay 0.28s ease allow-discrete,
+    display 0.28s ease allow-discrete;
+}
+
+.drawer-menu[open]::backdrop {
+  background: rgba(34, 21, 14, 0.42);
+  -webkit-backdrop-filter: blur(2px);
+  backdrop-filter: blur(2px);
+}
+
+@starting-style {
+  .drawer-menu[open]::backdrop {
+    background: rgba(34, 21, 14, 0);
+    -webkit-backdrop-filter: blur(0px);
+    backdrop-filter: blur(0px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .drawer-menu,
+  .drawer-menu::backdrop {
+    transition: none;
+  }
 }
 
 .drawer-close-btn {

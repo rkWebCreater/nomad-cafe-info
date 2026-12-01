@@ -1,4 +1,12 @@
 /* app/assets/css/main.css */
+html {
+  scrollbar-gutter: stable;
+}
+
+html:has(dialog:modal) {
+  overflow: hidden;
+}
+
 body {
    font-family:  "Yu Gothic" , "Hiragino Kaku Gothic ProN" , "Hiragino Sans";
   -webkit-font-smoothing: antialiased;

@@ -7,7 +7,7 @@
     <!-- 固定ヘッダーバー（PCはスクロール中非表示・停止時に出現 / スマホは常時表示） -->
     <header class="site-header" :class="{ 'is-hidden-on-scroll': isHeaderHiddenOnPc }">
       <div class="header-inner">
-        <NuxtLink to="/" class="header-brand" aria-label="Nomad Cafe Info トップページへ" @click="closeMenu">
+        <NuxtLink to="/" class="header-brand" aria-label="Nomad Cafe Info トップページへ" @click="closeMenu(false)">
           <img
             src="/images/Logo/nomad_cafe_info.webp"
             alt="Nomad Cafe Info"
@@ -34,6 +34,7 @@
         <!-- ハンバーガーボタン（トリガー） -->
         <button
           id="menu-trigger"
+          ref="menuTriggerRef"
           type="button"
           :class="{ 'is-active': isOpen }"
           :aria-expanded="isOpen"
@@ -62,7 +63,7 @@
         class="drawer-close-btn"
         aria-label="メニューを閉じる"
         autofocus
-        @click="closeMenu"
+        @click="closeMenu(true)"
       >
         <span aria-hidden="true"></span>
         <span aria-hidden="true"></span>
@@ -75,7 +76,7 @@
 
         <ul class="drawer-links">
           <li v-for="item in menuItem" :key="item.id">
-            <NuxtLink :to="item.path" class="menu_text_color" @click="closeMenu">
+            <NuxtLink :to="item.path" class="menu_text_color" @click="closeMenu(false)">
               {{ item.name }}
             </NuxtLink>
           </li>
@@ -88,7 +89,7 @@
           <p class="drawer-company-desc">
             掲載カフェの集客・Webマーケティングを支援しています。
           </p>
-          <NuxtLink to="/company" class="drawer-company-btn" @click="closeMenu">
+          <NuxtLink to="/company" class="drawer-company-btn" @click="closeMenu(false)">
             運営会社・支援内容を見る →
           </NuxtLink>
         </div>
@@ -103,6 +104,7 @@ const isOpen = ref(false)
 const isDesktop = ref(false)
 const isScrolling = ref(false)
 
+const menuTriggerRef = ref<HTMLButtonElement | null>(null)
 const drawerMenuRef = ref<HTMLDialogElement | null>(null)
 
 let scrollStopTimer: ReturnType<typeof setTimeout> | null = null
@@ -121,12 +123,17 @@ const openMenu = () => {
   isOpen.value = true
 }
 
-const closeMenu = () => {
+const closeMenu = (restoreFocus = true) => {
   const dialog = drawerMenuRef.value
   if (dialog?.open) {
     dialog.close()
   }
   isOpen.value = false
+
+  // リンク遷移で閉じた場合は、dialog.close() が自動復帰させたヘッダー内フォーカスを外してスクロール隠蔽を有効化
+  if (!restoreFocus && import.meta.client && document.activeElement === menuTriggerRef.value) {
+    menuTriggerRef.value?.blur()
+  }
 }
 
 const handleDialogClose = () => {
@@ -147,13 +154,13 @@ const handleDialogBackdropClick = (event: MouseEvent) => {
     event.clientY > rect.bottom
 
   if (isOutside) {
-    closeMenu()
+    closeMenu(true)
   }
 }
 
 const toggleMenu = () => {
   if (isOpen.value) {
-    closeMenu()
+    closeMenu(true)
   } else {
     openMenu()
   }
@@ -270,7 +277,7 @@ watch(
 watch(
   () => route.fullPath,
   () => {
-    closeMenu()
+    closeMenu(false)
   }
 )
 </script>
@@ -280,7 +287,7 @@ watch(
    固定ヘッダーバー
 =================================================== */
 .header-spacer {
-  height: 60px;
+  height: 70px;
 }
 
 .site-header {
@@ -326,7 +333,7 @@ watch(
 
 @media (min-width: 769px) {
   .header-spacer {
-    height: 68px;
+    height: 78px;
   }
 
   .site-header {

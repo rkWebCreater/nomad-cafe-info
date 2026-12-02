@@ -196,11 +196,14 @@ defineExpose({ open, close })
   background-color: var(--bg-white);
   color: var(--text-main);
   font-family: inherit;
+  overscroll-behavior: contain;
   box-shadow: 0 20px 48px rgba(0, 0, 0, 0.28);
 }
 
 .contact-dialog::backdrop {
   background-color: rgba(0, 0, 0, 0.55);
+  overflow: hidden;
+  overscroll-behavior: contain;
 }
 
 .contact-dialog :where(button, input, textarea):focus-visible {

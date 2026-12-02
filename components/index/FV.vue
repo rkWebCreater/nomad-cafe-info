@@ -141,7 +141,6 @@ const totalCafeCount = computed(() => allCafes.value.length)
   overflow: hidden;
   border-radius: 18px;
   box-shadow: 0 12px 30px rgba(61, 44, 30, 0.1);
-  border: 2px solid rgba(255, 252, 247, 0.75);
 }
 
 .gallery-item img,
@@ -197,12 +196,10 @@ const totalCafeCount = computed(() => allCafes.value.length)
   gap: 7px;
   padding: 5px 14px;
   margin-bottom: 1rem;
-  border-radius: 999px;
-  background: rgba(255, 252, 247, 0.92);
-  border: 1px solid rgba(214, 191, 167, 0.8);
+  border-radius: 50px;
   font-size: 0.74rem;
   font-weight: 600;
-  color: #6b4b34;
+  color: var(--color-text);
   letter-spacing: 0.06em;
   box-shadow: 0 2px 10px rgba(62, 43, 36, 0.04);
 }
@@ -226,7 +223,6 @@ const totalCafeCount = computed(() => allCafes.value.length)
   margin-bottom: 0.9rem;
 }
 
-/*　集中できる環境へ */
 .hero-title {
   font-family: 'Zen Kurenaido', sans-serif;
   font-weight: 400;
@@ -236,8 +232,6 @@ const totalCafeCount = computed(() => allCafes.value.length)
   gap: 0.25rem;
   margin: 0;
   line-height: 1.15;
-  margin-top:20px;
-  margin-bottom:20px;
 }
 
 .title-line-1 {
@@ -316,15 +310,17 @@ const totalCafeCount = computed(() => allCafes.value.length)
 
   .title-line-1 .emphasis {
     font-size: 2.3rem;
+    letter-spacing: 10px;
   }
 
   .title-line-1 .normal {
     font-size: 1.45rem;
+    letter-spacing: 10px;
   }
 
   .title-line-2 .main-heading {
     font-size: 3.8rem;
-    letter-spacing: 0.26em;
+    letter-spacing: 30px;
     padding-left: 0.26em;
   }
 }

@@ -34,12 +34,12 @@
       />
     </section>
 
-    <!-- エリアから探す -->
-    <indexCafeAreas />
-
     <!-- タグから探す -->
     <div id="cafeTag"></div>
     <TagSection />
+
+    <!-- エリアから探す -->
+    <indexCafeAreas />
 
     <!-- 今日のおすすめカフェ -->
     <indexNewCafes />

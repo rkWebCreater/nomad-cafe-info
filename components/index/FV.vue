@@ -51,10 +51,6 @@
 
       <!-- 右側：テキスト & 検索エリア -->
       <div class="hero-content">
-        <div class="hero-eyebrow">
-          <span class="eyebrow-dot" aria-hidden="true"></span>
-          <span>厳選パートナーカフェ {{ totalCafeCount }}店舗を掲載</span>
-        </div>
 
         <p class="hero-subtext">今日の仕事はどこでしよう？</p>
         <p class="hero-subtext hero-subtext-accent">Wi-Fi・電源が整った、とっておきの場所へ</p>
@@ -123,7 +119,7 @@ const totalCafeCount = computed(() => allCafes.value.length)
   display: flex;
   flex-direction: column-reverse;
   align-items: center;
-  gap: 2.25rem;
+  gap: 3rem;
 }
 
 /* 画像ギャラリー */
@@ -191,27 +187,6 @@ const totalCafeCount = computed(() => allCafes.value.length)
   max-width: 520px;
 }
 
-.hero-eyebrow {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  padding: 5px 14px;
-  margin-bottom: 1rem;
-  border-radius: 50px;
-  font-size: 0.74rem;
-  font-weight: 600;
-  color: var(--color-text);
-  letter-spacing: 0.06em;
-  box-shadow: 0 2px 10px rgba(62, 43, 36, 0.04);
-}
-
-.eyebrow-dot {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: var(--color-accent);
-}
-
 .hero-subtext {
   font-size: 0.78rem;
   letter-spacing: 0.14em;
@@ -231,7 +206,8 @@ const totalCafeCount = computed(() => allCafes.value.length)
   flex-direction: column;
   align-items: center;
   gap: 0.25rem;
-  margin: 0;
+  margin-top: 20px;
+  margin-bottom: 20px;
   line-height: 1.15;
 }
 
@@ -289,10 +265,6 @@ const totalCafeCount = computed(() => allCafes.value.length)
   .hero-content {
     max-width: 540px;
     justify-self: center;
-  }
-
-  .hero-eyebrow {
-    margin-bottom: 1.35rem;
   }
 
   .hero-subtext {

@@ -71,7 +71,7 @@
 
       <nav class="drawer-nav" aria-label="ドロワーナビゲーション">
         <div class="tag-section">
-          <TagSection class="tagConpo" />
+          <TagSection class="tagConpo" @applied="closeMenu(false)" />
         </div>
 
         <ul class="drawer-links">
@@ -104,7 +104,7 @@ const isOpen = ref(false)
 const isDesktop = ref(false)
 const isScrolling = ref(false)
 
-const menuTriggerRef = ref<HTMLButtonElement | null>(null)
+const menuTriggerRef = ref<HTMLButtonElement | null>(null) 
 const drawerMenuRef = ref<HTMLDialogElement | null>(null)
 
 let scrollStopTimer: ReturnType<typeof setTimeout> | null = null
@@ -296,11 +296,12 @@ watch(
   left: 0;
   width: 100%;
   height: 60px;
-  z-index: 9990;
-  background: rgba(250, 246, 239, 0.9);
+  z-index: 11;
+  background: rgb(255, 252, 248);
   -webkit-backdrop-filter: blur(10px);
   backdrop-filter: blur(10px);
   border-bottom: 1px solid rgba(214, 191, 167, 0.45);
+  border-radius: 30px;
 }
 
 .header-inner {

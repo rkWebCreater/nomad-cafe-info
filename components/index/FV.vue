@@ -132,8 +132,8 @@ const totalCafeCount = computed(() => allCafes.value.length)
   max-width: 420px;
   height: clamp(270px, 48vh, 390px);
   display: grid;
-  grid-template-columns: repeat(12, 1fr);
-  grid-template-rows: repeat(12, 1fr);
+  grid-template-columns: repeat(15, 1fr);
+  grid-template-rows: repeat(15, 1fr);
   gap: 0.6rem;
 }
 
@@ -151,19 +151,20 @@ const totalCafeCount = computed(() => allCafes.value.length)
   display: block;
 }
 
+/* 画像の配置 */
 .gallery-item.main-img {
-  grid-column: 2 / 12;
-  grid-row: 1 / 7;
+  grid-column: 2 / 15;
+  grid-row: 1 / 8;
 }
 
 .gallery-item.coffee-img {
   grid-column: 1 / 7;
-  grid-row: 7 / 12;
+  grid-row: 9 / 14;
 }
 
 .gallery-item.interior-img {
-  grid-column: 7 / 13;
-  grid-row: 8 / 13;
+  grid-column: 8 / 16;
+  grid-row: 10 / 15;
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -258,7 +259,7 @@ const totalCafeCount = computed(() => allCafes.value.length)
 .title-line-2 .main-heading {
   font-size: 2.9rem;
   font-weight: 700;
-  letter-spacing: 0.24em;
+  letter-spacing: 20px;
   color: #2c1d11;
   padding-left: 0.24em;
 }
@@ -282,7 +283,7 @@ const totalCafeCount = computed(() => allCafes.value.length)
 
   .hero-gallery {
     max-width: 100%;
-    height: 460px;
+    height: 500px;
   }
 
   .hero-content {

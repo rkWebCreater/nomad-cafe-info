@@ -106,7 +106,7 @@ export default defineNuxtConfig({
   app: {
     baseURL: '/',
     head: {
-      title: 'Nomad Cafe Info | 集中できるノマド向けカフェ検索',
+      title: 'Nomad Cafe Info - 在宅ワーカー向けカフェ検索アプリ',
       htmlAttrs: {
         lang: 'ja',
       },

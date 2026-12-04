@@ -171,8 +171,7 @@ import { TAGS } from '~/constants/tags'
 .operator-label {
   font-size: 0.7rem;
   font-weight: 700;
-  color: #fffaf2;
-  background: #3e2b24;
+  color: var(--color-text);
   padding: 2px 8px;
   border-radius: 999px;
 }

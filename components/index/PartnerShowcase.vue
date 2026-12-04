@@ -165,7 +165,7 @@ const partnerCount = computed(() => allCafes.value.length)
   align-items: center;
   justify-content: center;
   text-align: center;
-  gap: 14px;
+  gap: 20px;
 }
 
 .cta-badge {

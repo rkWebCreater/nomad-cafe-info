@@ -2,6 +2,10 @@
 import { TAGS } from '~/constants/tags'
 import type { FeatureKey } from '~/schemas/cafe'
 
+const emit = defineEmits<{
+  applied: []
+}>()
+
 const router = useRouter()
 const { allCafes } = useCafe()
 const selectedTags = ref<string[]>([])
@@ -23,6 +27,7 @@ const matchingCafeCount = computed(() => {
 })
 
 function applyFilters() {
+  emit('applied')
   if (selectedTags.value.length === 0) {
     router.push({ path: '/search' })
     return
@@ -93,13 +98,14 @@ function resetFilters() {
 .tag-filter-section {
   padding: 20px 16px 64px;
   text-align: center;
+  background: rgba(255, 252, 247, 0.78);
 }
 
 .tag-panel {
   max-width: 920px;
   margin: 0 auto;
   padding: 32px 20px;
-  background: rgba(255, 252, 247, 0.78);
+  border-radius: 24px;
 }
 
 .tag-eyebrow {
@@ -140,7 +146,7 @@ function resetFilters() {
   border-radius: 999px;
   background: #ffffff;
   color: var(--color-text);
-  border: 1.5px solid rgb(233 232 229);
+  border: 1.5px solid rgba(214, 191, 167, 0.85);
   font-size: 0.86rem;
   font-weight: 600;
   cursor: pointer;

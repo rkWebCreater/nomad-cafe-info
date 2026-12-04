@@ -22,7 +22,6 @@
             autoplay
             muted
             loop
-            fetchpriority="high"
             playsinline
             preload="none"
             class="hidden md:block"
@@ -88,9 +87,6 @@ withDefaults(defineProps<TopHeroProps>(), {
   coffeeImage: 'images/FV/fv_2.mp4',
   interiorImage: 'images/FV/fv_3.webp',
 })
-
-const { allCafes } = useCafe()
-const totalCafeCount = computed(() => allCafes.value.length)
 </script>
 
 <style scoped>

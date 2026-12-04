@@ -173,7 +173,6 @@ const partnerCount = computed(() => allCafes.value.length)
   font-weight: 700;
   letter-spacing: 0.12em;
   color: var(--color-accent);
-  background: rgba(210, 169, 51, 0.14);
   padding: 4px 12px;
   border-radius: 999px;
   margin: 0;

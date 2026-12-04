@@ -96,7 +96,7 @@ function resetFilters() {
 
 <style scoped>
 .tag-filter-section {
-  padding: 20px 16px 64px;
+  padding: 20px;
   text-align: center;
   background: rgba(255, 252, 247, 0.78);
 }
@@ -227,7 +227,7 @@ function resetFilters() {
 
 @media (min-width: 769px) {
   .tag-filter-section {
-    padding: 20px 24px 80px;
+    padding: 40px;
   }
 
   .tag-panel {

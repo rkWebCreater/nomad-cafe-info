@@ -39,16 +39,19 @@ const modules = [Navigation, Pagination]
 const swiperBreakpoints = {
   0: {
     slidesPerView: 1.18,
+    slidesPerGroup: 1,
     centeredSlides: true,
     spaceBetween: 14,
   },
   480: {
     slidesPerView: 2,
+    slidesPerGroup: 2,
     centeredSlides: false,
     spaceBetween: 16,
   },
   769: {
     slidesPerView: 3,
+    slidesPerGroup: 3,
     centeredSlides: false,
     spaceBetween: 22,
   },
@@ -62,7 +65,7 @@ const swiperBreakpoints = {
       :modules="modules"
       :breakpoints="swiperBreakpoints"
       :navigation="true"
-      :pagination="{ clickable: true, dynamicBullets: true, dynamicMainBullets: 3 }"
+      :pagination="{ clickable: true }"
       :initial-slide="initialSlide"
       class="cafe-cards-slider"
       @slideChange="saveSlide"

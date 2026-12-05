@@ -119,33 +119,55 @@ export const useSearch = () => {
     }
   }
 
+  const syncLocalOrInitialState = () => {
+    const keywordStr = searchKeyword.value.trim()
+    const localResults = filteredCafes.value
+
+    aiConditions.value = null
+    noticeMessage.value = ''
+
+    if (localResults.length > 0 || !keywordStr) {
+      cancelOngoingRequest()
+      latestRequestId += 1
+      isLoading.value = false
+      searchResults.value = localResults
+      return false
+    }
+
+    searchResults.value = []
+    return true
+  }
+
+  const runSearchAndScroll = async () => {
+    const needsRemoteAiSearch = syncLocalOrInitialState()
+
+    if (needsRemoteAiSearch) {
+      await fetchSearchResults(searchKeyword.value.trim())
+    }
+
+    await nextTick()
+    if (import.meta.client) {
+      const headerEl = document.getElementById('search-header')
+      if (headerEl) {
+        headerEl.scrollIntoView({ behavior: 'smooth' })
+      }
+    }
+  }
+
+  // SSR とハイドレーション初回で同じ状態を保つため、setup時はローカル検索のみ同期反映する
+  syncLocalOrInitialState()
+
+  onMounted(() => {
+    if (filteredCafes.value.length === 0 && searchKeyword.value.trim()) {
+      void runSearchAndScroll()
+    }
+  })
+
   watch(
     [() => route.query.keyword, () => route.query.area, () => route.query.tag],
-    async ([newKeyword]) => {
-      const keywordStr = String(newKeyword || '').trim()
-      const localResults = filteredCafes.value
-
-      aiConditions.value = null
-      noticeMessage.value = ''
-
-      if (localResults.length > 0 || !keywordStr) {
-        cancelOngoingRequest()
-        latestRequestId += 1
-        isLoading.value = false
-        searchResults.value = localResults
-      } else {
-        await fetchSearchResults(keywordStr)
-      }
-
-      await nextTick()
-      if (import.meta.client) {
-        const headerEl = document.getElementById('search-header')
-        if (headerEl) {
-          headerEl.scrollIntoView({ behavior: 'smooth' })
-        }
-      }
-    },
-    { immediate: true }
+    () => {
+      void runSearchAndScroll()
+    }
   )
 
   onScopeDispose(() => {

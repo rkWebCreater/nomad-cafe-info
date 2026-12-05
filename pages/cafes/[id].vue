@@ -131,12 +131,14 @@ useSeoMeta({
       </NuxtLink>
     </div>
 
-    <!-- 他のおすすめカフェセクション -->
-    <div v-if="othersCafes.length > 0" :key="cafeId" class="cafe-cards-section ml-auto mr-auto mt-12">
-      <h2 class="cafe-cards-ttl font-bold text-xl mb-2 text-[#7a583a]">他のおすすめカフェ</h2>
-      <p class="canSlide text-gray-400 text-xs mb-4">＜ーー スライドできます ーー＞</p>
-      <CafeSlider :allCafes="othersCafes" state-key="detail-recommendations" class="ml-auto" />
-    </div>
+    <!-- 他のおすすめカフェセクション（現在時刻判定・SwiperのDOM差によるハイドレーション不一致を防止） -->
+    <ClientOnly>
+      <div v-if="othersCafes.length > 0" :key="cafeId" class="cafe-cards-section ml-auto mr-auto mt-12">
+        <h2 class="cafe-cards-ttl font-bold text-xl mb-2 text-[#7a583a]">他のおすすめカフェ</h2>
+        <p class="canSlide text-gray-400 text-xs mb-4">＜ーー スライドできます ーー＞</p>
+        <CafeSlider :allCafes="othersCafes" state-key="detail-recommendations" class="ml-auto" />
+      </div>
+    </ClientOnly>
   </div>
 </template>
 

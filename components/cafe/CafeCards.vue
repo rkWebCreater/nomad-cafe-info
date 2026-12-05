@@ -175,14 +175,13 @@ defineProps<{
 }
 
 .feature-pill.is-available {
-  color: #4d321d;
-  background: var(--color-base);
-  border: 1px solid var(--color-border);
+  color: var(--color-text);
+  background: var(--color-border);
 }
 
 .feature-pill.is-unavailable {
   color: #9e938c;
-  background: #f4f1ed;
+  background: #ebeae8;
   border: 1px solid rgba(214, 191, 167, 0.35);
 }
 

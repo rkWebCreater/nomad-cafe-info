@@ -14,11 +14,11 @@ const partnerCount = computed(() => allCafes.value.length)
         </h2>
         <p class="partner-lead">
           Nomad Cafe Info は、Webマーケティングとデザインで事業成長を支援する
-          <strong>M×D Marketing &amp; Design</strong> が運営しています。
+          <strong>MD株式会社</strong> が運営しています。
         </p>
         <p class="partner-body">
           本サイトに掲載している{{ partnerCount }}店舗は、私たちが集客・ブランディングを支援しているパートナーカフェのみを厳選。
-          「静かに集中できる場所を探したいノマドワーカー」と「魅力を届けたいカフェ」の最適な出会いをデザインしています。
+          「静かに集中できる場所を探したい方々」と「魅力を届けたいカフェ」の最適なマッチングをデザインしています。
         </p>
 
         <div class="partner-pillars">
@@ -45,13 +45,13 @@ const partnerCount = computed(() => allCafes.value.length)
       </div>
 
       <div class="partner-cta-box">
-        <p class="cta-badge">M×D Marketing &amp; Design</p>
+        <p class="cta-badge">MD株式会社</p>
         <p class="cta-copy">
           自社のWeb集客・サイト制作、<br />
           カフェ掲載のご相談はこちら
         </p>
         <NuxtLink to="/company" class="cta-button">
-          <span>運営会社・マーケティング支援を見る</span>
+          <span>MD株式会社を見る</span>
           <span class="cta-arrow" aria-hidden="true">→</span>
         </NuxtLink>
         <p class="cta-note">

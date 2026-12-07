@@ -175,7 +175,7 @@ defineProps<{
 }
 
 .feature-pill.is-available {
-  color: white;
+  color: var(--color-text);
   background: rgb(253, 241, 219);
 }
 

@@ -85,12 +85,12 @@
         <!-- 運営会社・マーケティング支援への導線カード -->
         <div class="drawer-company-card">
           <p class="drawer-company-label">OPERATED BY</p>
-          <p class="drawer-company-name">M×D Marketing &amp; Design</p>
+          <p class="drawer-company-name">MD株式会社</p>
           <p class="drawer-company-desc">
             掲載カフェの集客・Webマーケティングを支援しています。
           </p>
           <NuxtLink to="/company" class="drawer-company-btn" @click="closeMenu(false)">
-            運営会社・支援内容を見る →
+            運営会社を見る →
           </NuxtLink>
         </div>
       </nav>

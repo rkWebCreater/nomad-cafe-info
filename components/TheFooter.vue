@@ -73,9 +73,8 @@ import { TAGS } from '~/constants/tags'
     <!-- 運営会社・コピーライト -->
     <div class="footer-bottom">
       <div class="footer-operator">
-        <span class="operator-label">運営会社</span>
         <NuxtLink to="/company" class="operator-link">
-          M×D Marketing &amp; Design（店舗・事業向けWebマーケティング支援） →
+          運営会社
         </NuxtLink>
       </div>
       <small class="copyright">&copy; {{ new Date().getFullYear() }} Nomad Cafe Info. All rights reserved.</small>
@@ -168,19 +167,11 @@ import { TAGS } from '~/constants/tags'
   padding: 8px 16px;
 }
 
-.operator-label {
-  font-size: 0.7rem;
-  font-weight: 700;
-  color: var(--color-text);
-  padding: 2px 8px;
-  border-radius: 999px;
-}
-
 .operator-link {
   color: var(--color-text);
   text-decoration: none;
   font-size: 0.8rem;
-  font-weight: 600;
+  font-weight: 700;
   transition: color 0.2s ease;
 }
 

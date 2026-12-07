@@ -175,8 +175,8 @@ defineProps<{
 }
 
 .feature-pill.is-available {
-  color: var(--color-text);
-  background: rgb(255, 236, 184);
+  color: white;
+  background: rgb(253, 241, 219);
 }
 
 .feature-pill.is-unavailable {
@@ -189,6 +189,7 @@ defineProps<{
   width: 14px;
   height: 14px;
   display: block;
+  fill:none;
 }
 
 .feature-pill.is-unavailable .pill-icon {

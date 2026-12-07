@@ -267,13 +267,14 @@ const subCafes = computed(() => dailyCafes.value.slice(1, DISPLAY_COUNT))
 }
 
 .pick-badge {
-  font-size: 0.66rem;
-  font-weight: 700;
-  letter-spacing: 0.1em;
-  color: #2b1d17;
-  background: var(--color-accent);
-  padding: 3px 9px;
-  border-radius: 999px;
+    font-size: .66rem;
+    font-weight: 700;
+    letter-spacing: .1em;
+    color: #2b1d17;
+    background: var(--color-accent);
+    padding: 3px 9px;
+    border-radius: 20px;
+    line-height: 14px;
 }
 
 .cafe-name {

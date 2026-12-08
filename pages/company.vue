@@ -123,7 +123,10 @@ const openContactDialog = () => {
       <!-- 5. SERVICE Section -->
       <CompanyServices :service="t.service" />
 
-      <!-- 6. Closing CTA Section -->
+      <!-- 6. Company Movie Section -->
+      <CompanyMovie :movie="t.movie" />
+
+      <!-- 7. Closing CTA Section -->
       <section class="cta-section">
         <div class="cta-band reveal-block">
           <span class="cta-eyebrow" lang="en">CONTACT</span>

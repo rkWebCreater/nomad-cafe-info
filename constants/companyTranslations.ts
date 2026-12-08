@@ -50,6 +50,12 @@ export const COMPANY_TRANSLATIONS = {
         { icon: 'analytics' as const, title: '分析・改善', description: 'データから課題を抽出し、成果につなげる改善を実施。' },
       ],
     },
+    movie: {
+      heading: '企業紹介',
+      description: 'AIとともに編集アプリを作り、AIとともに動画を作ってみました。',
+      videoAriaLabel: 'M×D Marketing & Design 企業紹介動画',
+      fallbackText: 'お使いのブラウザは動画再生に対応していません。',
+    },
     cta: {
       top: '次の',
       keyword: '一手',
@@ -123,6 +129,12 @@ export const COMPANY_TRANSLATIONS = {
         { icon: 'analytics' as const, title: 'Analytics & CRO', description: 'Data-driven insights and continuous optimization.' },
       ],
     },
+    movie: {
+      heading: 'Company Introduction',
+      description: 'We built a video editing app with AI, and created this introduction video with AI.',
+      videoAriaLabel: 'M×D Marketing & Design company introduction video',
+      fallbackText: 'Your browser does not support video playback.',
+    },
     cta: {
       top: 'Your Next',
       keyword: 'Move',
@@ -194,6 +206,12 @@ export const COMPANY_TRANSLATIONS = {
         { icon: 'dev' as const, title: '设计与开发', description: '兼顾视觉表现力与流畅稳定的使用体验。' },
         { icon: 'analytics' as const, title: '数据分析与优化', description: '通过数据发现问题，持续提升转化效果。' },
       ],
+    },
+    movie: {
+      heading: '企业介绍',
+      description: '我们借助AI开发了视频剪辑应用，并与AI一起制作了这部介绍视频。',
+      videoAriaLabel: 'M×D Marketing & Design 企业介绍视频',
+      fallbackText: '您的浏览器不支持视频播放。',
     },
     cta: {
       top: '您的下一步',

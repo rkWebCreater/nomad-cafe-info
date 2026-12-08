@@ -52,7 +52,7 @@ export const COMPANY_TRANSLATIONS = {
     },
     movie: {
       heading: '企業紹介',
-      description: 'AIとともに編集アプリを作り、AIとともに動画を作ってみました。',
+      description: 'AIとともにショート動画専用編集アプリ、動画を作ってみました。AI活用して編集から動画制作まで行った企業紹介動画です。',
       videoAriaLabel: 'M×D Marketing & Design 企業紹介動画',
       fallbackText: 'お使いのブラウザは動画再生に対応していません。',
     },

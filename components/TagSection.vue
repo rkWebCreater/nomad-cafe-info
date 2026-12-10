@@ -146,7 +146,6 @@ function resetFilters() {
   border-radius: 999px;
   background: #ffffff;
   color: var(--color-text);
-  border: 1.5px solid rgba(214, 191, 167, 0.85);
   font-size: 0.86rem;
   font-weight: 600;
   cursor: pointer;

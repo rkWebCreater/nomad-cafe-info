@@ -40,6 +40,8 @@ const openContactDialog = () => {
       :html-lang="t.htmlLang"
       :lang-nav-label="t.langNavLabel"
       :hero-catch="t.heroCatch"
+      :contact-label="t.cta.button"
+      @open-contact="openContactDialog"
     />
 
     <main>
@@ -131,14 +133,10 @@ const openContactDialog = () => {
         <div class="cta-band reveal-block">
           <span class="cta-eyebrow" lang="en">CONTACT</span>
 
-          <button
-            type="button"
-            class="cta-button"
+          <CompanyContactButton
+            :label="t.cta.button"
             @click="openContactDialog"
-          >
-            <span>{{ t.cta.button }}</span>
-            <span class="cta-arrow" aria-hidden="true">→</span>
-          </button>
+          />
         </div>
       </section>
     </main>
@@ -467,48 +465,6 @@ const openContactDialog = () => {
   color: rgba(255, 255, 255, 0.55);
 }
 
-.cta-button {
-  width: 100%;
-  max-width: 320px;
-  min-block-size: 56px;
-  padding: 14px 28px;
-  border: 1px solid rgba(255, 255, 255, 0.2);
-  border-radius: 9999px;
-  background-color: #ffffff;
-  color: #111114;
-  font-family: inherit;
-  font-size: 16px;
-  font-weight: 700;
-  letter-spacing: 0.12em;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 10px;
-  cursor: pointer;
-  transition: transform 0.22s ease, box-shadow 0.22s ease, background-color 0.22s ease;
-}
-
-.cta-arrow {
-  display: inline-block;
-  font-size: 1.1em;
-  transition: transform 0.22s ease;
-}
-
-@media (hover: hover) {
-  .cta-button:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 12px 28px rgba(232, 59, 122, 0.28);
-  }
-
-  .cta-button:hover .cta-arrow {
-    transform: translateX(4px);
-  }
-}
-
-.cta-button:active {
-  transform: scale(0.98);
-}
-
 /* ---------------------------------------------------------
    7. Footer
    --------------------------------------------------------- */
@@ -632,12 +588,6 @@ const openContactDialog = () => {
     border-radius: 24px;
     padding: 72px 48px;
     gap: 24px;
-  }
-
-  .cta-button {
-    max-width: 440px;
-    min-block-size: 70px;
-    font-size: clamp(18px, 1.6vw, 22px);
   }
 
   /* 7. Footer */
